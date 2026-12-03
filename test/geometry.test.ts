@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { bayerPattern } from "../src/cfa";
 import { decodeMultipliers, frameInfoOf, unsupportedReason, visibleMosaic, visibleSize, type RawReadout } from "../src/frame";
-import { blackLevels, maskedBlack } from "../src/levels";
+import { blackLevels, makerBlack, maskedBlack } from "../src/levels";
 import { apply, manualTurn, sensorFromSource } from "../src/orient";
 import { RGGB } from "./synthetic";
 
@@ -147,5 +147,16 @@ describe("black level", () => {
     expect(blackLevels(0, masked)).toEqual({ black: [2048, 2048, 2048], source: "masked" });
     expect(blackLevels(512, masked)).toEqual({ black: [512, 512, 512], source: "file" });
     expect(blackLevels(512, null).source).toBe("file");
+  });
+
+  it("takes Fujifilm's black, a sixteenth of full scale, when the file reports none and there's no masked border", () => {
+    expect(makerBlack({ make: "Fujifilm", white: 16383 })).toBe(1024);
+    expect(makerBlack({ make: "FUJIFILM", white: 4095 })).toBe(256);
+    expect(makerBlack({ make: "Fujifilm", white: 65535 })).toBe(4096);
+    expect(makerBlack({ make: "Sony", white: 16383 })).toBeNull();
+    expect(blackLevels(0, null, 1024)).toEqual({ black: [1024, 1024, 1024], source: "maker" });
+    expect(blackLevels(512, null, 1024)).toEqual({ black: [512, 512, 512], source: "file" });
+    expect(blackLevels(0, maskedBlack(readout(() => 2048), pattern), 1024).source).toBe("masked");
+    expect(blackLevels(0, null, null)).toEqual({ black: [0, 0, 0], source: "file" });
   });
 });

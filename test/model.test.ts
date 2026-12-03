@@ -164,6 +164,21 @@ describe("textures", () => {
     });
   });
 
+  it("builds a flat master from a frame the size of a real camera's", async () => {
+    const width = 3000;
+    const height = 2000;
+    const pattern = bayerPattern(RGGB)!;
+    const falloff = (x: number, y: number) => 1 - 0.5 * (((x - width / 2) / (width / 2)) ** 2 + ((y - height / 2) / (height / 2)) ** 2) / 2;
+    const readout = { raw_width: width, raw_height: height, top_margin: 0, left_margin: 0, width, height, data: mosaic(width, height, pattern, (x, y) => 512 + 2000 * falloff(x, y)) };
+    const frameInfo = {
+      make: "A", model: "B", lens: "", iso: 100, shutter: 0.01, aperture: 8, focal: 50, temperature: null, timestamp: null,
+      width, height, flip: 0, filters: RGGB, black: 512, white: 16383, camMul: [2, 1, 1.5, 0], preMul: [2, 1, 1.5, 0], rgbCam: null,
+    };
+    const rec = await buildMaster("flat", 1, async () => ({ name: "f.raw", info: frameInfo, readout }), "f1");
+    expect(rec.flat!.grid.data.length).toBeGreaterThan(200_000);
+    expect(rec.summary.strongest).toBeCloseTo(2, 1);
+  });
+
   it("tells variants apart by signature, in half-float-exact numbers", () => {
     const a = signature("dark-1");
     const b = signature("dark-2");

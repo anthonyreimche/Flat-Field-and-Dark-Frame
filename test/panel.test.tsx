@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HELPERS, INLINE_GLSL, PASS_GLSL } from "../src/glsl";
+import { masterLabel } from "../src/library";
 import { makePanel } from "../src/Panel";
 import { onMainThread, type FlatMaker } from "../src/flat-maker";
 import { CHOICE_KEYS, UNIFORM_KEYS, VARIANT_KEYS } from "../src/params";
@@ -39,8 +40,50 @@ describe("panel", () => {
   it("explains the blur radius and the clip control in tooltips, not panel text", async () => {
     const { view } = await mounted({ [UNIFORM_KEYS.flatOn]: 1 });
     expect(view.container.textContent).not.toMatch(/dust spots/);
-    expect(view.getByText(/^Blur radius/).parentElement?.getAttribute("title")).toMatch(/takes out dust spots/);
-    expect(view.getByText(/^Clip control/).parentElement?.getAttribute("title")).toMatch(/past white/);
+    expect(view.getByText(/^Blur radius/).getAttribute("title")).toMatch(/takes out dust spots/);
+    expect(view.getByText(/^Clip control/).getAttribute("title")).toMatch(/past white/);
+    expect(view.container.querySelectorAll("div[title]:not([data-slider])")).toHaveLength(0);
+  });
+
+  it("writes its notes in core's small muted text, with no type of its own", async () => {
+    const { view } = await mounted({ [UNIFORM_KEYS.darkOn]: 1 }, [photo({ mimeType: "image/jpeg" })]);
+    const note = view.getByText(/RAW photos only/);
+    expect(note.getAttribute("data-text-tone")).toBe("muted");
+    expect(note.getAttribute("data-text-size")).toBe("xs");
+    expect(view.container.querySelector("[style*='font-size']")).toBeNull();
+  });
+
+  it("shows the wait for the photo's sensor details as a status line", async () => {
+    const rig = fakeApi({ [UNIFORM_KEYS.darkOn]: 1 }, [withFile()]);
+    initRuntime(rig.api);
+    const c = controllerOn(rig.api, { io: { info: () => new Promise(() => undefined), frames: () => ({ read: () => Promise.reject(new Error("no")), dispose: () => undefined }) } });
+    void c.start();
+    await settle();
+    const view = render(React.createElement(makePanel(c)));
+    const status = view.getByRole("status");
+    expect(status.textContent).toBe("Reading the photo's sensor details…");
+    expect(status.getAttribute("data-text-tone")).toBe("muted");
+  });
+
+  it("sits as far in from the dock's edge as core's panels", async () => {
+    const { view } = await mounted();
+    expect((view.container.firstElementChild as HTMLElement).style.padding).toBe("12px");
+  });
+
+  it("keeps the automatic pick short, with the master in full in its tooltip", async () => {
+    const rig = fakeApi({ [UNIFORM_KEYS.darkOn]: 1 }, [withFile()]);
+    initRuntime(rig.api);
+    const c = controllerOn(rig.api, { io: io("dark") });
+    await c.start();
+    await c.addMaster("dark", [file("d.nef")]);
+    await settle();
+    expect(c.status.dark.state).toBe("matched");
+    const m = c.masters[0];
+    const view = render(React.createElement(makePanel(c)));
+    const pick = view.getByLabelText("Dark frame master") as HTMLSelectElement;
+    expect(pick.selectedOptions[0].textContent).toBe(`Automatic (${masterLabel(m).replace(/^Dark · /, "")})`);
+    expect(pick.getAttribute("title")).toBe(`Automatic: ${masterLabel(m)} · ${m.shot.model}`);
+    expect([...pick.options].map((o) => o.textContent)).toContain(`${masterLabel(m).replace(/^Dark · /, "")} · ${m.shot.model}`);
   });
 
   it("says why a photo can't be corrected", async () => {

@@ -23,7 +23,11 @@ function details(m: MasterSummary): string[] {
   lines.push(`${m.frames.length === 1 ? "1 frame" : `${m.frames.length} frames`}, ${when}`);
   if (m.kind === "dark" && m.hot !== undefined) lines.push(`${m.hot} hot pixel${m.hot === 1 ? "" : "s"} repaired`);
   if (m.kind === "flat" && m.strongest !== undefined) lines.push(`Corners lifted up to ×${m.strongest.toFixed(2)}`);
-  const black = m.blackSource === "masked" ? "from the masked border" : m.blackSource === "frame" ? "from the frames themselves" : "from the file";
+  const black =
+    m.blackSource === "masked" ? "from the masked border"
+    : m.blackSource === "frame" ? "from the frames themselves"
+    : m.blackSource === "maker" ? "the camera maker's, as the file has none"
+    : "from the file";
   lines.push(`Black level ${Math.round(m.black[1])} (${black}), white ${Math.round(m.white)}`);
   return [...lines, ...m.notes];
 }
@@ -34,7 +38,7 @@ const FLAT_TIP = "RAW files of an evenly lit, featureless target, shot with the 
 export function makeLibraryWindow(controller: Controller) {
   return function LibraryWindow() {
     const c = useController(controller);
-    const { Button, Stack, Row, ProgressBar, Card, tokens, alertDialog, confirmDialog } = api.ui;
+    const { Button, Stack, Row, ProgressBar, Card, Section, Text, tokens, notify, confirmDialog } = api.ui;
     const input = React.useRef<HTMLInputElement>(null);
     const [kind, setKind] = React.useState<MasterKind>("dark");
 
@@ -45,7 +49,7 @@ export function makeLibraryWindow(controller: Controller) {
     const build = async (files: File[]) => {
       if (files.length === 0) return;
       const failure = await c.addMaster(kind, files);
-      if (failure) await alertDialog({ title: kind === "dark" ? "Dark frames" : "Flat frames", message: failure });
+      if (failure) notify({ message: `${kind === "dark" ? "Dark frames" : "Flat frames"}: ${failure}`, tone: "error" });
     };
     const remove = async (m: MasterSummary) => {
       const ok = await confirmDialog({ title: "Delete master", message: `Delete ${masterLabel(m)}? Photos using it are no longer corrected.`, confirmLabel: "Delete", variant: "danger" });
@@ -54,25 +58,34 @@ export function makeLibraryWindow(controller: Controller) {
     const list = (k: MasterKind, title: string) => {
       const items = c.masters.filter((m) => m.kind === k);
       return (
-        <Stack gap={6}>
-          <div style={{ fontWeight: 600 }}>{title}</div>
-          {items.length === 0 ? <div style={{ color: tokens.textMuted, fontSize: 11 }}>None yet.</div> : null}
-          {items.map((m) => (
-            <Card key={m.id}>
-              <Row justify="space-between" align="flex-start">
-                <Stack gap={2}>
-                  <div style={{ fontWeight: 600 }}>{masterLabel(m)}</div>
-                  {details(m).map((line) => (
-                    <div key={line} style={{ fontSize: 11, color: tokens.textSecondary }}>{line}</div>
-                  ))}
-                </Stack>
-                <Button size="sm" variant="danger" onClick={() => void remove(m)}>
-                  Delete
-                </Button>
-              </Row>
-            </Card>
-          ))}
-        </Stack>
+        <Section
+          title={
+            <span role="heading" aria-level={3}>
+              {title}
+            </span>
+          }
+        >
+          <Stack gap={6}>
+            {items.length === 0 ? <Text tone="muted">None yet.</Text> : null}
+            {items.map((m) => (
+              <Card key={m.id}>
+                <Row justify="space-between" align="flex-start">
+                  <Stack gap={2}>
+                    <div style={{ fontWeight: 600 }}>
+                      <Text>{masterLabel(m)}</Text>
+                    </div>
+                    {details(m).map((line) => (
+                      <Text key={line} tone="secondary">{line}</Text>
+                    ))}
+                  </Stack>
+                  <Button size="sm" variant="danger" aria-label={`Delete ${masterLabel(m)}`} title={`Delete ${masterLabel(m)}`} onClick={() => void remove(m)}>
+                    Delete
+                  </Button>
+                </Row>
+              </Card>
+            ))}
+          </Stack>
+        </Section>
       );
     };
 
@@ -89,10 +102,10 @@ export function makeLibraryWindow(controller: Controller) {
           </Row>
           {c.progress ? (
             <Stack gap={4}>
-              <div style={{ fontSize: 11 }}>
+              <Text role="status">
                 Reading {c.progress.kind} frame {Math.min(c.progress.done + 1, c.progress.total)} of {c.progress.total}…
-              </div>
-              <ProgressBar value={c.progress.done / Math.max(1, c.progress.total)} />
+              </Text>
+              <ProgressBar value={c.progress.done / Math.max(1, c.progress.total)} label={c.progress.kind === "dark" ? "Reading dark frames" : "Reading flat frames"} />
             </Stack>
           ) : null}
           {list("dark", "Dark frames")}

@@ -11,13 +11,8 @@ export type Affine = readonly [number, number, number, number, number, number, n
 const IDENTITY: Affine = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
 function compose(after: Affine, before: Affine): Affine {
-  const out: number[] = [];
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
-      out.push(after[r * 3] * before[c] + after[r * 3 + 1] * before[3 + c] + after[r * 3 + 2] * before[6 + c]);
-    }
-  }
-  return out as unknown as Affine;
+  const m = (r: number, c: number) => after[r * 3] * before[c] + after[r * 3 + 1] * before[3 + c] + after[r * 3 + 2] * before[6 + c];
+  return [m(0, 0), m(0, 1), m(0, 2), m(1, 0), m(1, 1), m(1, 2), m(2, 0), m(2, 1), m(2, 2)];
 }
 
 /** From the turned frame back to the one before a clockwise turn (frame-job.ts placement). */

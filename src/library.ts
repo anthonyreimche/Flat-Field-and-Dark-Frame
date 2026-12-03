@@ -7,7 +7,7 @@ import { bayerOf, unsupportedReason, type FrameInfo, type RawReadout } from "./f
 import { fitXtrans, phaseMeans, type CfaPattern } from "./cfa";
 import { FrameMean, buildDark, type DarkMaster } from "./dark";
 import { buildFlat, type FlatMaster } from "./flat";
-import { blackLevels, maskedBlack, median, type BlackSource } from "./levels";
+import { blackLevels, makerBlack, maskedBlack, median, type BlackSource } from "./levels";
 import { sameCamera, sameFrame, sameLens, type Shot } from "./match";
 import { visibleMosaic } from "./frame";
 
@@ -125,7 +125,7 @@ export async function buildMaster(
   const height = sum.height;
   const notes: string[] = [];
   const bayer = bayerOf(info);
-  const levels = blackLevels(info.black, maskedBlack(readout, bayer));
+  const levels = blackLevels(info.black, maskedBlack(readout, bayer), makerBlack(info));
   if (levels.source === "masked") notes.push("Black level measured from the sensor's masked border.");
   const mean = sum.mean();
   const summary: MasterSummary = {
@@ -163,7 +163,8 @@ export async function buildMaster(
     if (!redBlueKnown) notes.push("X-Trans: red and blue read too alike to tell apart, so their shading is corrected together.");
   }
   const flat = buildFlat(mean, width, height, pattern, levels.black, redBlueKnown);
-  const lowest = Math.min(...flat.grid.data.filter((v) => v > 1));
+  let lowest = Infinity;
+  for (const v of flat.grid.data) if (v > 1 && v < lowest) lowest = v;
   const centre = flat.grid.data[(Math.floor(flat.grid.height / 2) * flat.grid.width + Math.floor(flat.grid.width / 2)) * 3 + 1];
   summary.strongest = lowest > 0 && centre > 0 ? centre / lowest : undefined;
   return { summary, flat };
@@ -171,13 +172,24 @@ export async function buildMaster(
 
 /** A label for a master: what it is and what it was shot at. */
 export function masterLabel(s: MasterSummary): string {
-  const parts = [s.kind === "dark" ? "Dark" : "Flat"];
+  return [s.kind === "dark" ? "Dark" : "Flat", ...settingsParts(s)].join(" · ");
+}
+
+/** What a master was shot at, for a list already headed by its kind; its kind
+ *  alone when nothing was recorded. */
+export function settingsLabel(s: MasterSummary): string {
+  const parts = settingsParts(s);
+  return parts.length ? parts.join(" · ") : masterLabel(s);
+}
+
+function settingsParts(s: MasterSummary): string[] {
+  const parts: string[] = [];
   if (s.kind === "flat" && s.shot.lens) parts.push(s.shot.lens);
   if (s.kind === "flat" && s.shot.focal > 0) parts.push(`${Math.round(s.shot.focal)} mm`);
   if (s.kind === "flat" && s.shot.aperture > 0) parts.push(`f/${s.shot.aperture.toFixed(1).replace(/\.0$/, "")}`);
   if (s.kind === "dark" && s.shot.iso > 0) parts.push(`ISO ${Math.round(s.shot.iso)}`);
   if (s.kind === "dark" && s.shot.shutter > 0) parts.push(formatShutter(s.shot.shutter));
-  return parts.join(" · ");
+  return parts;
 }
 
 export function formatShutter(s: number): string {

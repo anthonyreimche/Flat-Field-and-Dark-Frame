@@ -5,7 +5,7 @@ A Safelight extension that calibrates RAW photos with frames you shoot for the p
 - **Dark frame subtraction** takes out hot pixels, amp glow, banding and other fixed-pattern noise. Shoot one or more frames with the lens cap on, at the ISO, exposure time and (if you can) sensor temperature of your photos.
 - **Flat-field correction** takes out lens falloff, colour shading in the corners and dust shadows. Shoot one or more frames of an evenly lit, featureless target with the lens, aperture and focal length of your photos.
 
-Several frames of each make a cleaner master. Needs Safelight 3.2.4 or later.
+Several frames of each make a cleaner master. Needs Safelight 3.2.9 or later.
 
 ## Using it
 
@@ -14,7 +14,7 @@ Several frames of each make a cleaner master. Needs Safelight 3.2.4 or later.
 3. Turn on **Dark frame** and **Flat field** for a photo. **Automatic** picks the best master: the same camera and frame size, then for darks the nearest ISO, exposure time and temperature, and for flats the same lens and the nearest aperture and focal length. Pick a master by hand to override it for that photo. When nothing fits, the panel says why.
 4. For the flat, **Blur** and **Blur radius** choose how much of it is used: a large radius corrects only the falloff, a small one also takes out dust spots. Vertical, horizontal and vertical + horizontal blurs keep line patterns in the flat. **Clip control** keeps the flat from lifting highlights past white.
 
-To calibrate many photos at once, select them in the Library, right-click and choose **Match calibration frames**. Each RAW with a matching master gets both corrections, as one undo step. Photos never opened in Develop are left alone; open them once first.
+To calibrate many photos at once, select them in the Library, right-click and choose **Match calibration frames**. Each RAW turns on the corrections it has a matching master for (the dark frame, the flat field or both), as one undo step. Photos never edited are matched too, starting their history with the match.
 
 Corrections are stored with each photo's edit, so undo, copy and paste, thumbnails and exports all carry them. Masters are kept in the app's local storage, not beside your photos. Turned off, the extension costs nothing.
 
@@ -25,7 +25,7 @@ RAW photos with a Bayer or X-Trans sensor. JPEG, TIFF and other rendered files h
 Safelight hands extensions the RAW after demosaicing, so the corrections are made there, in the camera's own colour channels and sensor units:
 
 - The decode's baseline tone, camera matrix and white balance are undone, the correction is made, and they are applied again. The matrix and white balance come from the photo's own file.
-- The black level comes off once: the dark's signal above black is subtracted, never the black level itself. A body that keeps its black per channel in a masked border (Canon, for example) has it measured there.
+- The black level comes off once: the dark's signal above black is subtracted, never the black level itself. A body that keeps its black per channel in a masked border (Canon, for example) has it measured there. Fujifilm files don't report theirs, so a Fujifilm master takes the maker's level, a sixteenth of full scale (1024 for a 14-bit file); a Fujifilm master built before 1.0.3 was normalized against 0 and should be built again.
 - A hot pixel has already bled into its neighbours by the time the photo is decoded, so it is repaired from the pixels around it rather than subtracted.
 - Banding finer than a few sensels can't be kept in the flat master, which is stored at about 768 blocks across.
 - For an X-Trans flat the colour layout is worked out from the frame itself; when red and blue read too alike to tell apart, the library says so and corrects their shading together.

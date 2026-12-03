@@ -479,50 +479,63 @@ export class Controller {
     this.emit();
   }
 
-  /** The Library's "Match calibration frames": turn both corrections on with
-   *  automatic matching for each photo that has a match, as one undo step each.
-   *  A photo that isn't open has its textures made when a frame first needs them. */
-  async applyTo(ids: readonly string[]): Promise<{ applied: number; skipped: number }> {
+  /** The Library's "Match calibration frames": turn on, with automatic
+   *  matching, each correction that has a match, as one undo step a photo.
+   *  A photo never edited starts from its as-shot look. A photo that isn't
+   *  open has its textures made when a frame first needs them. */
+  async applyTo(ids: readonly string[]): Promise<MatchResult> {
     let applied = 0;
     let skipped = 0;
+    let dark = 0;
+    let flat = 0;
     for (const id of ids) {
       const photo = this.photo(id);
       if (!photo || !isRawMime(photo.mimeType)) {
         skipped++;
         continue;
       }
-      const sensor = await this.sensorOf(photo);
-      const want = { ...choicePatch({ dark: true, flat: true, darkPick: "auto", flatPick: "auto" }) };
-      const state = await this.api.catalog.getEditState(id);
-      const current = state?.stack[state.currentIndex];
-      const bag = { ...(current?.paramBag ?? {}), ...want };
-      const choices = readChoices((k) => bag[k]);
-      const r = resolve(choices, factsOf(photo), sensor, this.masters);
-      if (r.status.dark.state !== "matched" && r.status.flat.state !== "matched") {
+      try {
+        const sensor = await this.sensorOf(photo);
+        const want = choicePatch({ dark: true, flat: true, darkPick: "auto", flatPick: "auto" });
+        const open = this.api.stores.useDevelopStore.getState().photoId === id;
+        const base = open ? this.api.stores.useDevelopStore.getState().paramBag : (await this.api.catalog.getLook(id)).paramBag;
+        const bag = { ...base, ...want };
+        const choices = readChoices((k) => bag[k]);
+        const r = resolve(choices, factsOf(photo), sensor, this.masters);
+        const darkOn = r.status.dark.state === "matched";
+        const flatOn = r.status.flat.state === "matched";
+        if (!darkOn && !flatOn) {
+          skipped++;
+          continue;
+        }
+        const patch = { ...want, ...choicePatch({ dark: darkOn, flat: flatOn }), ...r.mirrors };
+        if (open) {
+          const develop = this.api.stores.useDevelopStore.getState();
+          this.follow(id, { ...develop.paramBag, ...patch });
+          develop.setDynParams(patch);
+          await develop.commitEdit("Match calibration frames");
+        } else {
+          await this.api.catalog.applyBagPatch(id, patch, "Match calibration frames");
+        }
+        applied++;
+        if (darkOn) dark++;
+        if (flatOn) flat++;
+      } catch (e) {
+        warn(`photo ${id} couldn't be matched`)(e);
         skipped++;
-        continue;
       }
-      const next = {
-        ...bag,
-        ...choicePatch({ dark: r.status.dark.state === "matched", flat: r.status.flat.state === "matched" }),
-        ...r.mirrors,
-      };
-      if (this.api.stores.useDevelopStore.getState().photoId === id) {
-        const develop = this.api.stores.useDevelopStore.getState();
-        this.follow(id, next);
-        develop.setDynParams(next);
-        await develop.commitEdit("Match calibration frames");
-      } else if (state && current) {
-        const stack = [...state.stack.slice(0, state.currentIndex + 1), { timestamp: Date.now(), label: "Match calibration frames", params: current.params, paramBag: next }];
-        await this.api.catalog.putEditState({ photoId: id, stack, currentIndex: stack.length - 1 });
-      } else {
-        skipped++;
-        continue;
-      }
-      applied++;
     }
-    return { applied, skipped };
+    return { applied, skipped, dark, flat };
   }
+}
+
+/** What "Match calibration frames" did: photos changed and left alone, and of
+ *  those changed, how many have the dark frame and the flat field on. */
+export interface MatchResult {
+  applied: number;
+  skipped: number;
+  dark: number;
+  flat: number;
 }
 
 export const BLUR_LABELS: Record<BlurType, string> = {

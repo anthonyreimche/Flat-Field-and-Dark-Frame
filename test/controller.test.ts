@@ -32,8 +32,34 @@ describe("activate", () => {
   });
 
   it("words the Library menu item's result", () => {
-    expect(matchedMessage(3, 0)).toBe("3 photos now use the best matching dark frame and flat field.");
-    expect(matchedMessage(1, 2)).toMatch(/^1 photo now uses .* 2 photos were left alone/);
+    expect(matchedMessage({ applied: 3, skipped: 0, dark: 3, flat: 3 })).toBe("3 photos now use the best matching dark frame and flat field.");
+    expect(matchedMessage({ applied: 1, skipped: 2, dark: 1, flat: 1 })).toMatch(/^1 photo now uses .* 2 photos were left alone/);
+  });
+
+  it("names only the corrections it turned on", () => {
+    expect(matchedMessage({ applied: 1, skipped: 0, dark: 1, flat: 0 })).toBe("1 photo now uses the best matching dark frame.");
+    expect(matchedMessage({ applied: 2, skipped: 0, dark: 0, flat: 2 })).toBe("2 photos now use the best matching flat field.");
+    expect(matchedMessage({ applied: 3, skipped: 0, dark: 3, flat: 1 })).toBe("3 photos now use the best matching dark frame, and 1 of them the best matching flat field.");
+    expect(matchedMessage({ applied: 3, skipped: 0, dark: 2, flat: 3 })).toBe("3 photos now use the best matching flat field, and 2 of them the best matching dark frame.");
+  });
+
+  it("counts each correction on its own when neither is on every photo matched", () => {
+    expect(matchedMessage({ applied: 2, skipped: 0, dark: 1, flat: 1 })).toBe("2 photos were matched: 1 now uses the best matching dark frame, and 1 the best matching flat field.");
+    expect(matchedMessage({ applied: 3, skipped: 0, dark: 2, flat: 2 })).toBe("3 photos were matched: 2 now use the best matching dark frame, and 2 the best matching flat field.");
+  });
+
+  it("doesn't count photos it matched nothing for", () => {
+    expect(matchedMessage({ applied: 0, skipped: 1, dark: 0, flat: 0 })).toBe("No photo was matched. 1 photo was left alone: not a RAW, or no matching frame.");
+  });
+
+  it("reports the Library menu item's result in a notice, a warning when photos were left alone", async () => {
+    const rig = fakeApi();
+    activate(rig.api);
+    await settle();
+    rig.menus[0].onClick(["p1"]);
+    await settle();
+    expect(rig.notices).toEqual([{ message: matchedMessage({ applied: 0, skipped: 1, dark: 0, flat: 0 }), tone: "warning" }]);
+    deactivate();
   });
 });
 
@@ -163,7 +189,7 @@ describe("a photo's textures, made when a frame needs them", () => {
     saved(before, "p2", {});
     const c = controllerOn(before.api, { io: io("flat"), store });
     await c.start();
-    expect(await c.applyTo(["p2"])).toEqual({ applied: 1, skipped: 0 });
+    expect(await c.applyTo(["p2"])).toEqual({ applied: 1, skipped: 0, dark: 0, flat: 1 });
     c.stop();
 
     store.masterReads.length = 0;
@@ -174,6 +200,19 @@ describe("a photo's textures, made when a frame needs them", () => {
     const name = flatVariant(id, "area", DEFAULT_CHOICES.radius);
     expect(out).toEqual({ drew: [`${STAGE_ID}.flatMaster#${name}`], failure: null });
     expect(rig.textures.get(`${STAGE_ID}.flatMaster#${name}`)?.data[0]).toBe(FLAT_MAGIC);
+  });
+
+  it("matches a photo that was never edited, starting its history with the match", async () => {
+    const { store } = await library("flat");
+    const { rig, c } = await nextStart(store);
+    expect(rig.edits.has("p4")).toBe(false);
+    expect(await c.applyTo(["p4"])).toEqual({ applied: 1, skipped: 0, dark: 0, flat: 1 });
+    const state = rig.edits.get("p4")!;
+    const step = state.stack[state.currentIndex];
+    expect(step.label).toBe("Match calibration frames");
+    expect(step.paramBag?.[UNIFORM_KEYS.flatOn]).toBe(1);
+    expect(step.paramBag?.[UNIFORM_KEYS.darkOn]).toBe(0);
+    expect((await rig.exportPhoto("p4")).drew).toHaveLength(1);
   });
 
   it("exports a photo's dark frame read from the store when its frame first needs it", async () => {

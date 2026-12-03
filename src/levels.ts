@@ -4,12 +4,14 @@
 // sensels at the sensor's edges, and report 0 until processing folds it in.
 // Subtracting a dark frame or normalizing a flat against the wrong black would
 // shift every value by the difference, so a reported 0 beside a masked border
-// is replaced by that border's level.
+// is replaced by that border's level. Fujifilm files report 0 with no border
+// to measure (the bundled LibRaw doesn't hand over the RAF's black pattern),
+// and their pedestal is always a sixteenth of full scale.
 
 import { colourAt, type CfaPattern, type Colour } from "./cfa";
-import type { RawReadout } from "./frame";
+import type { FrameInfo, RawReadout } from "./frame";
 
-export type BlackSource = "file" | "masked";
+export type BlackSource = "file" | "masked" | "maker";
 
 export interface BlackLevels {
   /** Per camera colour, in sensor units. */
@@ -47,9 +49,15 @@ export function maskedBlack(readout: RawReadout, pattern: CfaPattern | null): [n
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-/** The black level to subtract: LibRaw's, unless it reports none and the
- *  sensor's masked border has a level. */
-export function blackLevels(reported: number, masked: [number, number, number] | null): BlackLevels {
+/** The black level the camera's maker always uses, when it's known, or null. */
+export function makerBlack(info: Pick<FrameInfo, "make" | "white">): number | null {
+  return /^fujifilm/i.test(info.make) && info.white > 0 ? (info.white + 1) / 16 : null;
+}
+
+/** The black level to subtract: LibRaw's, unless it reports none; then the
+ *  sensor's masked border's level, or failing that the maker's. */
+export function blackLevels(reported: number, masked: [number, number, number] | null, maker: number | null = null): BlackLevels {
   if (reported <= 0 && masked && masked.some((v) => v > 0)) return { black: masked, source: "masked" };
+  if (reported <= 0 && maker !== null) return { black: [maker, maker, maker], source: "maker" };
   return { black: [reported, reported, reported], source: "file" };
 }

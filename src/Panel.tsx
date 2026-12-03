@@ -5,7 +5,7 @@
 
 import { BLUR_LABELS, type Controller } from "./controller";
 import { BLUR_TYPES, MAX_BLUR_RADIUS, type BlurType } from "./flat";
-import { formatShutter, masterLabel, type MasterSummary } from "./library";
+import { formatShutter, masterLabel, settingsLabel, type MasterSummary } from "./library";
 import { AUTO, DEFAULT_CHOICES, LIBRARY_ID, choicePatch, readChoices, type Choices } from "./params";
 import type { Side } from "./resolve";
 import { React, api } from "./rt";
@@ -26,35 +26,48 @@ function matchedText(side: Side): string | null {
 }
 
 function masterOptions(kind: "dark" | "flat", masters: readonly MasterSummary[], side: Side) {
-  const auto = side.state === "matched" && side.auto ? `Automatic (${masterLabel(side.master)})` : "Automatic";
-  return [{ value: AUTO, label: auto }, ...masters.filter((m) => m.kind === kind).map((m) => ({ value: m.id, label: `${masterLabel(m)} · ${m.shot.model}` }))];
+  const auto = side.state === "matched" && side.auto ? `Automatic (${settingsLabel(side.master)})` : "Automatic";
+  return [{ value: AUTO, label: auto }, ...masters.filter((m) => m.kind === kind).map((m) => ({ value: m.id, label: `${settingsLabel(m)} · ${m.shot.model}` }))];
+}
+
+/** The picked master in full, for when Larger text cuts the pick short. */
+function masterTip(pick: string, masters: readonly MasterSummary[], side: Side): string | undefined {
+  if (pick === AUTO) return side.state === "matched" && side.auto ? `Automatic: ${masterLabel(side.master)} · ${side.master.shot.model}` : undefined;
+  const m = masters.find((x) => x.id === pick);
+  return m ? `${masterLabel(m)} · ${m.shot.model}` : undefined;
 }
 
 export function makePanel(controller: Controller) {
   return function FlatFieldDarkFramePanel() {
     const c = useController(controller);
     const { Slider } = api.components;
-    const { Toggle, Select, Stack, Button, Field, Section, tokens } = api.ui;
+    const { Toggle, Select, Stack, Button, Field, Section, Text, LoadingDots, useDelayedFlag } = api.ui;
     const scope = api.develop.useParamScope();
     const choices = readChoices(scope.getParam);
     const status = c.status;
+    const reading = useDelayedFlag(status.reading);
     const commit = (label: string) => scope.commit(label);
     const write = (patch: Partial<Choices>, label?: string) => {
       scope.setParams(c.withMirrors(choicePatch(patch)));
       if (label) commit(label);
     };
-    const note = (text: string | null) => (text ? <div style={{ fontSize: "10px", color: tokens.textMuted, lineHeight: 1.4 }}>{text}</div> : null);
+    const note = (text: string | null) => (text ? <Text tone="muted" size="xs">{text}</Text> : null);
 
     return (
-      <Stack gap={8} style={{ padding: "6px 8px 8px" }}>
+      <Stack gap={6} style={{ padding: 12 }}>
         {note(c.notice)}
         {note(status.blocked)}
-        {status.reading ? note("Reading the photo's sensor details…") : null}
+        {reading ? (
+          <Text tone="muted" size="xs" role="status">
+            <LoadingDots label="Reading the photo's sensor details" />
+          </Text>
+        ) : null}
         <Section title="Dark frame" right={<Toggle checked={choices.dark} ariaLabel="Dark frame" onChange={(dark) => write({ dark }, dark ? "Dark frame on" : "Dark frame off")} />}>
           <Stack gap={6}>
             <Select
               value={choices.darkPick}
               ariaLabel="Dark frame master"
+              title={masterTip(choices.darkPick, c.masters, status.dark)}
               options={masterOptions("dark", c.masters, status.dark)}
               onChange={(darkPick) => write({ darkPick }, "Dark frame master")}
             />
@@ -66,6 +79,7 @@ export function makePanel(controller: Controller) {
             <Select
               value={choices.flatPick}
               ariaLabel="Flat field master"
+              title={masterTip(choices.flatPick, c.masters, status.flat)}
               options={masterOptions("flat", c.masters, status.flat)}
               onChange={(flatPick) => write({ flatPick }, "Flat field master")}
             />
@@ -78,9 +92,10 @@ export function makePanel(controller: Controller) {
                 onChange={(blur) => write({ blur: blur as BlurType }, "Flat field blur")}
               />
             </Field>
-            <div title="A small radius also takes out dust spots; a large one corrects only the falloff.">
+            <Stack gap={2}>
               <Slider
                 label="Blur radius"
+                title="A small radius also takes out dust spots; a large one corrects only the falloff."
                 value={choices.radius}
                 min={0}
                 max={MAX_BLUR_RADIUS}
@@ -89,10 +104,9 @@ export function makePanel(controller: Controller) {
                 onChange={(radius) => write({ radius: Math.round(radius) })}
                 onCommit={() => commit("Flat field blur radius")}
               />
-            </div>
-            <div title="Keeps the flat from lifting highlights past white.">
               <Slider
                 label="Clip control"
+                title="Keeps the flat from lifting highlights past white."
                 value={Math.round(choices.clip * 100)}
                 min={0}
                 max={100}
@@ -101,7 +115,7 @@ export function makePanel(controller: Controller) {
                 onChange={(v) => write({ clip: Math.min(100, Math.max(0, v)) / 100 })}
                 onCommit={() => commit("Flat field clip control")}
               />
-            </div>
+            </Stack>
           </Stack>
         </Section>
         <Button size="sm" onClick={() => api.windows.open(LIBRARY_ID)}>

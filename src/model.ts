@@ -86,7 +86,8 @@ export function workingFromSensor(info: Pick<FrameInfo, "rgbCam" | "camMul" | "p
   const rgbCam = info.rgbCam ?? MEDIAN_RGB_CAM;
   const w = decodeMultipliers(info);
   const gain = typeof rawExposureBias === "number" && Number.isFinite(rawExposureBias) ? 2 ** -rawExposureBias : 1;
-  return [0, 1, 2].map((r) => [0, 1, 2].map((c) => rgbCam[r][c] * w[c] * gain)) as unknown as Mat3;
+  const row = (r: 0 | 1 | 2): Mat3[0] => [rgbCam[r][0] * w[0] * gain, rgbCam[r][1] * w[1] * gain, rgbCam[r][2] * w[2] * gain];
+  return [row(0), row(1), row(2)];
 }
 
 /** Everything the stage needs at one pixel, besides its colour. */

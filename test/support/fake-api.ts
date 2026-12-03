@@ -14,13 +14,16 @@ import type {
   CatalogPhoto,
   EditState,
   GridMenuItemContribution,
+  NoticeOptions,
   PanelContribution,
+  ProgressBarProps,
   ParamScope,
   ProcessingStageContribution,
   SafelightAPI,
   SelectProps,
   SliderProps,
   StageTextureData,
+  TextProps,
   ToggleProps,
   WindowContribution,
 } from "../../src/safelight";
@@ -69,6 +72,8 @@ export interface Rig {
   catalog: UseBoundStore<StoreApi<{ photos: CatalogPhoto[] }>>;
   /** The labels of the undo steps the extension made, in order. */
   commits: string[];
+  /** What api.ui.notify was called with, in order. */
+  notices: NoticeOptions[];
   sliders(root: ParentNode): SliderProps[];
 }
 
@@ -98,6 +103,9 @@ export function photo(over: Partial<CatalogPhoto> = {}): CatalogPhoto {
   };
 }
 
+/** A develop params stand-in for edits whose params the extension never reads. */
+const NO_PARAMS = {} as EditState["stack"][number]["params"];
+
 export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPhoto[] = [photo()]): Rig {
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
@@ -108,6 +116,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
   const textures = new Map<string, StageTextureData>();
   const settings = new Map<string, unknown>();
   const commits: string[] = [];
+  const notices: NoticeOptions[] = [];
   const defaults = new Map<string, unknown>();
   const sliderProps = new Map<number, SliderProps>();
   let nextSlider = 0;
@@ -241,7 +250,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
   function Slider(props: SliderProps) {
     const id = React.useRef(nextSlider++).current;
     sliderProps.set(id, props);
-    return React.createElement("div", { "data-slider": id }, `${props.label} ${props.value}`);
+    return React.createElement("div", { "data-slider": id, title: props.title }, `${props.label} ${props.value}`);
   }
   const Toggle = (p: ToggleProps) =>
     React.createElement("input", {
@@ -253,14 +262,16 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
   const Select = (p: SelectProps) =>
     React.createElement(
       "select",
-      { "aria-label": p.ariaLabel, value: p.value, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => p.onChange(e.target.value) },
+      { "aria-label": p.ariaLabel, title: p.title, value: p.value, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => p.onChange(e.target.value) },
       (p.options ?? []).map((o) => React.createElement("option", { key: o.value, value: o.value }, o.label)),
     );
-  const box = ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children);
+  const Text = (p: TextProps) =>
+    React.createElement("span", { "data-text-tone": p.tone ?? "primary", "data-text-size": p.size ?? "sm", role: p.role, title: p.title }, p.children);
+  const box = ({ children, style }: { children?: React.ReactNode; style?: React.CSSProperties }) => React.createElement("div", { style }, children);
   const Section = ({ title, right, children }: { title: React.ReactNode; right?: React.ReactNode; children?: React.ReactNode }) =>
-    React.createElement("section", null, React.createElement("h3", null, title), right, children);
+    React.createElement("div", null, React.createElement("div", null, React.createElement("span", null, title), right), children);
   const Button = (p: React.ButtonHTMLAttributes<HTMLButtonElement>) =>
-    React.createElement("button", { onClick: p.onClick, disabled: p.disabled, title: p.title }, p.children);
+    React.createElement("button", { onClick: p.onClick, disabled: p.disabled, title: p.title, "aria-label": p["aria-label"] }, p.children);
 
   const members = {
     version: 1,
@@ -308,6 +319,22 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
     catalog: {
       getEditState: async (id: string) => edits.get(id) ?? null,
       putEditState: async (state: EditState) => void edits.set(state.photoId, state),
+      getLook: async (id: string) => {
+        const state = edits.get(id);
+        const current = state?.stack[state.currentIndex];
+        return { params: current?.params ?? NO_PARAMS, paramBag: { ...(current?.paramBag ?? {}) } };
+      },
+      // As core: a photo never edited starts its stack from the as-shot look.
+      applyBagPatch: async (id: string, patch: Record<string, unknown>, label: string) => {
+        const state = edits.get(id);
+        const current = state?.stack[state.currentIndex];
+        const bag = current?.paramBag ?? {};
+        if (Object.entries(patch).every(([k, v]) => JSON.stringify(bag[k]) === JSON.stringify(v))) return false;
+        const kept = state ? state.stack.slice(0, state.currentIndex + 1) : [];
+        const stack = [...kept, { timestamp: Date.now(), label, params: current?.params ?? NO_PARAMS, paramBag: { ...bag, ...patch }, source: EXT_ID }];
+        edits.set(id, { photoId: id, stack, currentIndex: stack.length - 1 });
+        return true;
+      },
     },
     components: { Slider },
     develop: {
@@ -326,10 +353,16 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
       Row: box,
       Field: box,
       Card: box,
-      ProgressBar: () => React.createElement("progress"),
+      ProgressBar: (p: ProgressBarProps) => React.createElement("progress", { "aria-label": p.label }),
+      Text,
+      LoadingDots: ({ label }: { label?: string }) => React.createElement("span", null, `${label ?? ""}…`),
+      useDelayedFlag: (active: boolean) => active,
       tokens: { textMuted: "", textSecondary: "", textPrimary: "", surface2: "", border: "" },
-      alertDialog: async () => undefined,
       confirmDialog: async () => true,
+      notify: (notice: string | NoticeOptions) => {
+        notices.push(typeof notice === "string" ? { message: notice } : notice);
+        return { update: () => undefined, close: () => undefined };
+      },
     },
   };
 
@@ -359,6 +392,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
     develop,
     catalog,
     commits,
+    notices,
     sliders: (root) =>
       [...root.querySelectorAll("[data-slider]")].map((el) => {
         const props = sliderProps.get(Number(el.getAttribute("data-slider")));
