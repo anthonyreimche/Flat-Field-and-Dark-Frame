@@ -24,7 +24,7 @@ import type {
   SliderProps,
   StageTextureData,
   TextProps,
-  ToggleProps,
+  SectionProps,
   WindowContribution,
 } from "../../src/safelight";
 import { EXT_ID } from "../../src/params";
@@ -252,13 +252,6 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
     sliderProps.set(id, props);
     return React.createElement("div", { "data-slider": id, title: props.title }, `${props.label} ${props.value}`);
   }
-  const Toggle = (p: ToggleProps) =>
-    React.createElement("input", {
-      type: "checkbox",
-      "aria-label": p.ariaLabel,
-      checked: p.checked,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => p.onChange(e.target.checked),
-    });
   const Select = (p: SelectProps) =>
     React.createElement(
       "select",
@@ -268,8 +261,26 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
   const Text = (p: TextProps) =>
     React.createElement("span", { "data-text-tone": p.tone ?? "primary", "data-text-size": p.size ?? "sm", role: p.role, title: p.title }, p.children);
   const box = ({ children, style }: { children?: React.ReactNode; style?: React.CSSProperties }) => React.createElement("div", { style }, children);
-  const Section = ({ title, right, children }: { title: React.ReactNode; right?: React.ReactNode; children?: React.ReactNode }) =>
-    React.createElement("div", null, React.createElement("div", null, React.createElement("span", null, title), right), children);
+  const Section = ({ title, right, enabled, onEnabledChange, children }: SectionProps) =>
+    React.createElement(
+      "div",
+      null,
+      React.createElement(
+        "div",
+        null,
+        React.createElement("span", null, title),
+        right,
+        onEnabledChange
+          ? React.createElement("input", {
+              type: "checkbox",
+              "aria-label": `Turn ${String(title)} on or off`,
+              checked: enabled !== false,
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => onEnabledChange(e.target.checked),
+            })
+          : null,
+      ),
+      enabled === false ? null : children,
+    );
   const Button = (p: React.ButtonHTMLAttributes<HTMLButtonElement>) =>
     React.createElement("button", { onClick: p.onClick, disabled: p.disabled, title: p.title, "aria-label": p["aria-label"] }, p.children);
 
@@ -345,7 +356,6 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
       },
     },
     ui: {
-      Toggle,
       Select,
       Section,
       Button,

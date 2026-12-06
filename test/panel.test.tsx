@@ -30,11 +30,32 @@ afterEach(cleanup);
 describe("panel", () => {
   it("turns each correction on as one undo step", async () => {
     const { rig, view } = await mounted();
-    await act(async () => void fireEvent.click(view.getByLabelText("Dark frame")));
+    await act(async () => void fireEvent.click(view.getByLabelText("Turn Dark frame on or off")));
     expect(rig.develop.getState().paramBag[UNIFORM_KEYS.darkOn]).toBe(1);
-    await act(async () => void fireEvent.click(view.getByLabelText("Flat field")));
+    await act(async () => void fireEvent.click(view.getByLabelText("Turn Flat field on or off")));
     expect(rig.develop.getState().paramBag[UNIFORM_KEYS.flatOn]).toBe(1);
     expect(rig.commits).toEqual(["Dark frame on", "Flat field on"]);
+  });
+
+  it("turns each correction off as one undo step", async () => {
+    const { rig, view } = await mounted({ [UNIFORM_KEYS.darkOn]: 1, [UNIFORM_KEYS.flatOn]: 1 });
+    await act(async () => void fireEvent.click(view.getByLabelText("Turn Dark frame on or off")));
+    expect(rig.develop.getState().paramBag[UNIFORM_KEYS.darkOn]).toBe(0);
+    await act(async () => void fireEvent.click(view.getByLabelText("Turn Flat field on or off")));
+    expect(rig.develop.getState().paramBag[UNIFORM_KEYS.flatOn]).toBe(0);
+    expect(rig.commits).toEqual(["Dark frame off", "Flat field off"]);
+  });
+
+  it("hides each correction's controls while it is off, and only its own", async () => {
+    const { view } = await mounted({ [UNIFORM_KEYS.darkOn]: 1 });
+    expect(view.queryByLabelText("Dark frame master")).not.toBeNull();
+    expect(view.queryByLabelText("Flat field master")).toBeNull();
+    expect(view.queryByLabelText("Blur type")).toBeNull();
+    await act(async () => void fireEvent.click(view.getByLabelText("Turn Flat field on or off")));
+    expect(view.queryByLabelText("Flat field master")).not.toBeNull();
+    expect(view.queryByLabelText("Blur type")).not.toBeNull();
+    await act(async () => void fireEvent.click(view.getByLabelText("Turn Dark frame on or off")));
+    expect(view.queryByLabelText("Dark frame master")).toBeNull();
   });
 
   it("explains the blur radius and the clip control in tooltips, not panel text", async () => {

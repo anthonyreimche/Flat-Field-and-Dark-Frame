@@ -2024,74 +2024,68 @@ function gn(e, t, n) {
 }
 function _n(e) {
 	return function() {
-		let t = pn(e), { Slider: n } = I.components, { Toggle: r, Select: i, Stack: a, Button: o, Field: s, Section: l, Text: u, LoadingDots: d, useDelayedFlag: f } = I.ui, p = I.develop.useParamScope(), m = st(p.getParam), h = t.status, g = f(h.reading), _ = (e) => p.commit(e), v = (e, n) => {
-			p.setParams(t.withMirrors(ct(e))), n && _(n);
-		}, y = (e) => e ? /* @__PURE__ */ F.createElement(u, {
+		let t = pn(e), { Slider: n } = I.components, { Select: r, Stack: i, Button: a, Field: o, Section: s, Text: l, LoadingDots: u, useDelayedFlag: d } = I.ui, f = I.develop.useParamScope(), p = st(f.getParam), m = t.status, h = d(m.reading), g = (e) => f.commit(e), _ = (e, n) => {
+			f.setParams(t.withMirrors(ct(e))), n && g(n);
+		}, v = (e) => e ? /* @__PURE__ */ F.createElement(l, {
 			tone: "muted",
 			size: "xs"
 		}, e) : null;
-		return /* @__PURE__ */ F.createElement(a, {
+		return /* @__PURE__ */ F.createElement(i, {
 			gap: 6,
 			style: { padding: 12 }
-		}, y(t.notice), y(h.blocked), g ? /* @__PURE__ */ F.createElement(u, {
+		}, v(t.notice), v(m.blocked), h ? /* @__PURE__ */ F.createElement(l, {
 			tone: "muted",
 			size: "xs",
 			role: "status"
-		}, /* @__PURE__ */ F.createElement(d, { label: "Reading the photo's sensor details" })) : null, /* @__PURE__ */ F.createElement(l, {
+		}, /* @__PURE__ */ F.createElement(u, { label: "Reading the photo's sensor details" })) : null, /* @__PURE__ */ F.createElement(s, {
 			title: "Dark frame",
-			right: /* @__PURE__ */ F.createElement(r, {
-				checked: m.dark,
-				ariaLabel: "Dark frame",
-				onChange: (e) => v({ dark: e }, e ? "Dark frame on" : "Dark frame off")
-			})
-		}, /* @__PURE__ */ F.createElement(a, { gap: 6 }, /* @__PURE__ */ F.createElement(i, {
-			value: m.darkPick,
+			enabled: p.dark,
+			onEnabledChange: (e) => _({ dark: e }, e ? "Dark frame on" : "Dark frame off")
+		}, /* @__PURE__ */ F.createElement(i, { gap: 6 }, /* @__PURE__ */ F.createElement(r, {
+			value: p.darkPick,
 			ariaLabel: "Dark frame master",
-			title: gn(m.darkPick, t.masters, h.dark),
-			options: hn("dark", t.masters, h.dark),
-			onChange: (e) => v({ darkPick: e }, "Dark frame master")
-		}), y(mn(h.dark)))), /* @__PURE__ */ F.createElement(l, {
+			title: gn(p.darkPick, t.masters, m.dark),
+			options: hn("dark", t.masters, m.dark),
+			onChange: (e) => _({ darkPick: e }, "Dark frame master")
+		}), v(mn(m.dark)))), /* @__PURE__ */ F.createElement(s, {
 			title: "Flat field",
-			right: /* @__PURE__ */ F.createElement(r, {
-				checked: m.flat,
-				ariaLabel: "Flat field",
-				onChange: (e) => v({ flat: e }, e ? "Flat field on" : "Flat field off")
-			})
-		}, /* @__PURE__ */ F.createElement(a, { gap: 6 }, /* @__PURE__ */ F.createElement(i, {
-			value: m.flatPick,
+			enabled: p.flat,
+			onEnabledChange: (e) => _({ flat: e }, e ? "Flat field on" : "Flat field off")
+		}, /* @__PURE__ */ F.createElement(i, { gap: 6 }, /* @__PURE__ */ F.createElement(r, {
+			value: p.flatPick,
 			ariaLabel: "Flat field master",
-			title: gn(m.flatPick, t.masters, h.flat),
-			options: hn("flat", t.masters, h.flat),
-			onChange: (e) => v({ flatPick: e }, "Flat field master")
-		}), y(mn(h.flat)), /* @__PURE__ */ F.createElement(s, { label: "Blur" }, /* @__PURE__ */ F.createElement(i, {
-			value: m.blur,
+			title: gn(p.flatPick, t.masters, m.flat),
+			options: hn("flat", t.masters, m.flat),
+			onChange: (e) => _({ flatPick: e }, "Flat field master")
+		}), v(mn(m.flat)), /* @__PURE__ */ F.createElement(o, { label: "Blur" }, /* @__PURE__ */ F.createElement(r, {
+			value: p.blur,
 			ariaLabel: "Blur type",
 			options: c.map((e) => ({
 				value: e,
 				label: fn[e]
 			})),
-			onChange: (e) => v({ blur: e }, "Flat field blur")
-		})), /* @__PURE__ */ F.createElement(a, { gap: 2 }, /* @__PURE__ */ F.createElement(n, {
+			onChange: (e) => _({ blur: e }, "Flat field blur")
+		})), /* @__PURE__ */ F.createElement(i, { gap: 2 }, /* @__PURE__ */ F.createElement(n, {
 			label: "Blur radius",
 			title: "A small radius also takes out dust spots; a large one corrects only the falloff.",
-			value: m.radius,
+			value: p.radius,
 			min: 0,
 			max: 200,
 			step: 1,
 			defaultValue: nt.radius,
-			onChange: (e) => v({ radius: Math.round(e) }),
-			onCommit: () => _("Flat field blur radius")
+			onChange: (e) => _({ radius: Math.round(e) }),
+			onCommit: () => g("Flat field blur radius")
 		}), /* @__PURE__ */ F.createElement(n, {
 			label: "Clip control",
 			title: "Keeps the flat from lifting highlights past white.",
-			value: Math.round(m.clip * 100),
+			value: Math.round(p.clip * 100),
 			min: 0,
 			max: 100,
 			step: 1,
 			defaultValue: 0,
-			onChange: (e) => v({ clip: Math.min(100, Math.max(0, e)) / 100 }),
-			onCommit: () => _("Flat field clip control")
-		})))), /* @__PURE__ */ F.createElement(o, {
+			onChange: (e) => _({ clip: Math.min(100, Math.max(0, e)) / 100 }),
+			onCommit: () => g("Flat field clip control")
+		})))), /* @__PURE__ */ F.createElement(a, {
 			size: "sm",
 			onClick: () => I.windows.open(tt)
 		}, "Calibration library…"));

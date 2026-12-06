@@ -1,5 +1,6 @@
 // Flat Field and Dark Frame, a Safelight extension (GPL-3.0-or-later).
-// The Develop panel: each correction's switch, its master (automatic or a
+// The Develop panel: each correction's section, with its switch in the header
+// and its controls hidden while it is off: its master (automatic or a
 // pick), what was matched or why nothing was, and the flat's blur and clip
 // control. The library window opens from here.
 
@@ -41,7 +42,7 @@ export function makePanel(controller: Controller) {
   return function FlatFieldDarkFramePanel() {
     const c = useController(controller);
     const { Slider } = api.components;
-    const { Toggle, Select, Stack, Button, Field, Section, Text, LoadingDots, useDelayedFlag } = api.ui;
+    const { Select, Stack, Button, Field, Section, Text, LoadingDots, useDelayedFlag } = api.ui;
     const scope = api.develop.useParamScope();
     const choices = readChoices(scope.getParam);
     const status = c.status;
@@ -62,7 +63,7 @@ export function makePanel(controller: Controller) {
             <LoadingDots label="Reading the photo's sensor details" />
           </Text>
         ) : null}
-        <Section title="Dark frame" right={<Toggle checked={choices.dark} ariaLabel="Dark frame" onChange={(dark) => write({ dark }, dark ? "Dark frame on" : "Dark frame off")} />}>
+        <Section title="Dark frame" enabled={choices.dark} onEnabledChange={(dark) => write({ dark }, dark ? "Dark frame on" : "Dark frame off")}>
           <Stack gap={6}>
             <Select
               value={choices.darkPick}
@@ -74,7 +75,7 @@ export function makePanel(controller: Controller) {
             {note(matchedText(status.dark))}
           </Stack>
         </Section>
-        <Section title="Flat field" right={<Toggle checked={choices.flat} ariaLabel="Flat field" onChange={(flat) => write({ flat }, flat ? "Flat field on" : "Flat field off")} />}>
+        <Section title="Flat field" enabled={choices.flat} onEnabledChange={(flat) => write({ flat }, flat ? "Flat field on" : "Flat field off")}>
           <Stack gap={6}>
             <Select
               value={choices.flatPick}
