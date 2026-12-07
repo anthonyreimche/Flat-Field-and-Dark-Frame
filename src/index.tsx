@@ -46,7 +46,7 @@ export function activate(host: SafelightAPI): void {
     onReset: () => {
       const develop = host.stores.useDevelopStore.getState();
       develop.setDynParams(Object.fromEntries(ALL_KEYS.map((k) => [k, undefined])));
-      void develop.commitEdit("Flat field and dark frame reset");
+      void develop.commitEdit("Flat field and dark frame reset", { detail: "All settings" });
     },
   });
   host.registerWindow({ id: LIBRARY_ID, title: "Calibration library", component: makeLibraryWindow(active) });

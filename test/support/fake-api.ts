@@ -36,7 +36,7 @@ interface DevelopSlice {
   photoId: string | null;
   paramBag: Record<string, unknown>;
   setDynParams(patch: Record<string, unknown>): void;
-  commitEdit(label: string): Promise<void>;
+  commitEdit(label: string, options?: { detail?: string }): Promise<void>;
 }
 
 export interface Rig {
@@ -72,6 +72,8 @@ export interface Rig {
   catalog: UseBoundStore<StoreApi<{ photos: CatalogPhoto[] }>>;
   /** The labels of the undo steps the extension made, in order. */
   commits: string[];
+  /** The detail each commit gave, in order; undefined for none. */
+  details: (string | undefined)[];
   /** What api.ui.notify was called with, in order. */
   notices: NoticeOptions[];
   sliders(root: ParentNode): SliderProps[];
@@ -116,6 +118,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
   const textures = new Map<string, StageTextureData>();
   const settings = new Map<string, unknown>();
   const commits: string[] = [];
+  const details: (string | undefined)[] = [];
   const notices: NoticeOptions[] = [];
   const defaults = new Map<string, unknown>();
   const sliderProps = new Map<number, SliderProps>();
@@ -231,19 +234,20 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
         for (const [k, v] of Object.entries(patch)) if (v === undefined) delete next[k];
         return { paramBag: next };
       }),
-    commitEdit: async (label) => void commits.push(label),
+    commitEdit: async (label, options) => void (commits.push(label), details.push(options?.detail)),
   }));
   const catalog = create<{ photos: CatalogPhoto[] }>()(() => ({ photos }));
   develop.subscribe(() => noteLive());
 
   function useParamScope(): ParamScope {
-    const params = develop((s) => s.paramBag);
+    develop((s) => s.paramBag);
+    const bag = () => develop.getState().paramBag;
     return {
       maskId: null,
-      getParam: (key) => (key in params ? params[key] : defaults.get(key)),
-      getParams: () => params,
+      getParam: (key) => (key in bag() ? bag()[key] : defaults.get(key)),
+      getParams: bag,
       setParams: (patch) => develop.getState().setDynParams(patch),
-      commit: (label) => void commits.push(label),
+      commit: (label, options) => void (commits.push(label), details.push(options?.detail)),
     };
   }
 
@@ -402,6 +406,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
     develop,
     catalog,
     commits,
+    details,
     notices,
     sliders: (root) =>
       [...root.querySelectorAll("[data-slider]")].map((el) => {

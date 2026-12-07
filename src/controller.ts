@@ -513,7 +513,7 @@ export class Controller {
           const develop = this.api.stores.useDevelopStore.getState();
           this.follow(id, { ...develop.paramBag, ...patch });
           develop.setDynParams(patch);
-          await develop.commitEdit("Match calibration frames");
+          await develop.commitEdit("Match calibration frames", { detail: matchedDetail(darkOn, flatOn) });
         } else {
           await this.api.catalog.applyBagPatch(id, patch, "Match calibration frames");
         }
@@ -544,6 +544,8 @@ export const BLUR_LABELS: Record<BlurType, string> = {
   horizontal: "Horizontal",
   "vertical-horizontal": "Vertical + horizontal",
 };
+
+const matchedDetail = (dark: boolean, flat: boolean): string => (dark && flat ? "Dark frame and flat field" : dark ? "Dark frame" : "Flat field");
 
 /** Keys whose change makes the open photo's mirrors stale. */
 export const WATCHED_KEYS = Object.values(CHOICE_KEYS);

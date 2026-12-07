@@ -17,9 +17,9 @@ export function correctionStage(): ProcessingStageContribution {
     priority: STAGE_PRIORITY,
     presetScope: "per-image",
     uniforms: [
-      { key: "darkOn", glslType: "float", default: 0, range: { min: 0, max: 1 } },
-      { key: "flatOn", glslType: "float", default: 0, range: { min: 0, max: 1 } },
-      { key: "clip", glslType: "float", default: 0, range: { min: 0, max: 1 } },
+      { key: "darkOn", glslType: "float", default: 0, range: { min: 0, max: 1 }, display: { options: ["Off", "On"] } },
+      { key: "flatOn", glslType: "float", default: 0, range: { min: 0, max: 1 }, display: { options: ["Off", "On"] } },
+      { key: "clip", glslType: "float", default: 0, range: { min: 0, max: 1 }, display: { scale: 100, decimals: 0 } },
       { key: "pass", glslType: "float", default: 0, range: { min: 0, max: 1 } },
       { key: "toSensorUv", glslType: "mat3", default: IDENTITY3 },
       { key: "sensorSize", glslType: "vec2", default: [0, 0] },

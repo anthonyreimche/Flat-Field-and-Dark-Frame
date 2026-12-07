@@ -31,6 +31,13 @@ describe("activate", () => {
     expect(correctionStage().dormantWhen).toEqual({ darkOn: 0, flatOn: 0 });
   });
 
+  it("shows its switches and the clip control as the panel does", () => {
+    const display = (key: string) => correctionStage().uniforms.find((u) => u.key === key)?.display;
+    expect(display("darkOn")).toEqual({ options: ["Off", "On"] });
+    expect(display("flatOn")).toEqual({ options: ["Off", "On"] });
+    expect(display("clip")).toEqual({ scale: 100, decimals: 0 });
+  });
+
   it("words the Library menu item's result", () => {
     expect(matchedMessage({ applied: 3, skipped: 0, dark: 3, flat: 3 })).toBe("3 photos now use the best matching dark frame and flat field.");
     expect(matchedMessage({ applied: 1, skipped: 2, dark: 1, flat: 1 })).toMatch(/^1 photo now uses .* 2 photos were left alone/);

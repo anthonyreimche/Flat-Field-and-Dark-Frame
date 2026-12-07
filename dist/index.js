@@ -414,11 +414,11 @@ var oe = {
 			this.abandon = null, this.stopped || (this.idle = setTimeout(() => this.end(), se));
 		}
 	}
-}, T = (e) => typeof e == "number" && Number.isFinite(e) ? e : 0, ue = (e) => typeof e == "string" ? e.trim() : "", E = (e) => typeof e == "object" && e ? e : {}, de = (e, t) => {
+}, T = (e) => typeof e == "number" && Number.isFinite(e) ? e : 0, ue = (e) => typeof e == "string" ? e.trim() : "", de = (e) => typeof e == "object" && e ? e : {}, fe = (e, t) => {
 	let n = Array.isArray(e) ? e : [];
 	return Array.from({ length: t }, (e, t) => T(n[t]));
 };
-function fe(e) {
+function pe(e) {
 	for (let t of [
 		"SensorTemperature",
 		"CameraTemperature",
@@ -431,16 +431,16 @@ function fe(e) {
 	}
 	return null;
 }
-function pe(e) {
+function me(e) {
 	if (!Array.isArray(e) || e.length < 3) return null;
-	let t = e.slice(0, 3).map((e) => de(e, 3));
+	let t = e.slice(0, 3).map((e) => fe(e, 3));
 	return t.some((e) => e.every((e) => e === 0)) ? null : [
 		t[0],
 		t[1],
 		t[2]
 	];
 }
-function me(e) {
+function he(e) {
 	let t = e.raw_width - e.left_margin, n = e.raw_height - e.top_margin, { width: r, height: i } = e;
 	return r <= t && i <= n ? {
 		width: r,
@@ -453,8 +453,8 @@ function me(e) {
 		height: Math.min(i, n)
 	};
 }
-function he(e, t) {
-	let n = E(e), r = E(n.color_data), i = E(n.lens), a = n.timestamp instanceof Date ? n.timestamp.getTime() : typeof n.timestamp == "number" ? n.timestamp * 1e3 : NaN;
+function ge(e, t) {
+	let n = de(e), r = de(n.color_data), i = de(n.lens), a = n.timestamp instanceof Date ? n.timestamp.getTime() : typeof n.timestamp == "number" ? n.timestamp * 1e3 : NaN;
 	return {
 		make: ue(n.camera_make),
 		model: ue(n.camera_model),
@@ -463,7 +463,7 @@ function he(e, t) {
 		shutter: T(n.shutter),
 		aperture: T(n.aperture),
 		focal: T(n.focal_len),
-		temperature: fe(E(n.metadata_common)),
+		temperature: pe(de(n.metadata_common)),
 		timestamp: Number.isFinite(a) && a > 0 ? a : null,
 		width: t.width,
 		height: t.height,
@@ -471,19 +471,19 @@ function he(e, t) {
 		filters: T(n.filters) >>> 0,
 		black: T(r.black),
 		white: T(r.maximum),
-		camMul: de(r.cam_mul, 4),
-		preMul: de(r.pre_mul, 4),
-		rgbCam: pe(r.rgb_cam)
+		camMul: fe(r.cam_mul, 4),
+		preMul: fe(r.pre_mul, 4),
+		rgbCam: me(r.rgb_cam)
 	};
 }
-function ge(e) {
+function _e(e) {
 	return e.width < 16 || e.height < 16 ? "LibRaw read no sensor data from it" : e.filters === 0 ? "its sensor has no colour filter mosaic (a monochrome, Foveon or already demosaiced file)" : e.filters !== 9 && !t(e.filters) ? "its sensor layout isn't Bayer or X-Trans" : e.white > e.black ? null : "LibRaw reported no white level for it";
 }
-function _e(e) {
+function ve(e) {
 	return e.filters === 9 ? null : t(e.filters);
 }
-function ve(e) {
-	let { width: t, height: n } = me(e), r = new Uint16Array(t * n);
+function ye(e) {
+	let { width: t, height: n } = he(e), r = new Uint16Array(t * n);
 	for (let i = 0; i < n; i++) {
 		let n = (i + e.top_margin) * e.raw_width + e.left_margin;
 		r.set(e.data.subarray(n, n + t), i * t);
@@ -494,7 +494,7 @@ function ve(e) {
 		height: n
 	};
 }
-function ye(e) {
+function be(e) {
 	let t = e.camMul[0] > 0 && e.camMul[2] > 0 ? e.camMul : e.preMul, n = t[0] > 0 ? t[0] : 1, r = t[1] > 0 ? t[1] : 1, i = t[2] > 0 ? t[2] : 1, a = Math.min(n, r, i);
 	return [
 		n / a,
@@ -504,37 +504,37 @@ function ye(e) {
 }
 //#endregion
 //#region src/levels.ts
-var be = 8;
-function D(e) {
+var xe = 8;
+function E(e) {
 	let t = Float64Array.from(e).sort();
 	if (t.length === 0) return 0;
 	let n = t.length >> 1;
 	return t.length % 2 ? t[n] : (t[n - 1] + t[n]) / 2;
 }
-function xe(t, n) {
+function Se(t, n) {
 	let { left_margin: r, top_margin: i, raw_width: a, raw_height: o, data: s } = t, c = [
 		[],
 		[],
 		[]
 	], l = (t, o) => {
-		let l = n ? e(n, Se(t - r, n.size), Se(o - i, n.size)) : 1;
+		let l = n ? e(n, Ce(t - r, n.size), Ce(o - i, n.size)) : 1;
 		c[l].length < 2e5 && c[l].push(s[o * a + t]);
 	};
-	if (r >= be) for (let e = i; e < o; e += 3) for (let t = 2; t < r - 2; t++) l(t, e);
-	if (i >= be) for (let e = 2; e < i - 2; e++) for (let t = r; t < a; t += 3) l(t, e);
+	if (r >= xe) for (let e = i; e < o; e += 3) for (let t = 2; t < r - 2; t++) l(t, e);
+	if (i >= xe) for (let e = 2; e < i - 2; e++) for (let t = r; t < a; t += 3) l(t, e);
 	if (c.every((e) => e.length === 0)) return null;
-	let u = D(c.flat());
+	let u = E(c.flat());
 	return [
 		0,
 		1,
 		2
-	].map((e) => c[e].length ? D(c[e]) : u);
+	].map((e) => c[e].length ? E(c[e]) : u);
 }
-var Se = (e, t) => (e % t + t) % t;
-function Ce(e) {
+var Ce = (e, t) => (e % t + t) % t;
+function we(e) {
 	return /^fujifilm/i.test(e.make) && e.white > 0 ? (e.white + 1) / 16 : null;
 }
-function we(e, t, n = null) {
+function Te(e, t, n = null) {
 	return e <= 0 && t && t.some((e) => e > 0) ? {
 		black: t,
 		source: "masked"
@@ -554,7 +554,7 @@ function we(e, t, n = null) {
 		source: "file"
 	};
 }
-var Te = .001, Ee = 1e5, De = class {
+var Ee = .001, De = 1e5, Oe = class {
 	sum = null;
 	count = 0;
 	width = 0;
@@ -575,21 +575,21 @@ var Te = .001, Ee = 1e5, De = class {
 		return this.count;
 	}
 };
-function Oe(t, n, r, i, a) {
+function ke(t, n, r, i, a) {
 	let o = (t) => r ? e(r, t % n, Math.floor(t / n)) : 1, s = a - (i[0] + i[1] + i[2]) / 3, c = [
 		[],
 		[],
 		[]
 	], l = Math.max(1, Math.floor(t.length / 3e5));
 	for (let e = 0; e < t.length; e += l) c[o(e)].push(t[e]);
-	let u = c.map((e) => e.length ? D(e) : NaN).map((e, t) => Number.isNaN(e) ? i[t] : e), d = u.some((e, t) => i[t] - e > .002 * s), f = i.every((e) => e <= 0) && u.some((e) => e > .02 * s), p = d || f, m = p ? u : i, h = new Float32Array(t.length);
+	let u = c.map((e) => e.length ? E(e) : NaN).map((e, t) => Number.isNaN(e) ? i[t] : e), d = u.some((e, t) => i[t] - e > .002 * s), f = i.every((e) => e <= 0) && u.some((e) => e > .02 * s), p = d || f, m = p ? u : i, h = new Float32Array(t.length);
 	for (let e = 0; e < t.length; e++) h[e] = (t[e] - m[o(e)]) / s;
 	return {
 		signal: h,
 		estimated: p
 	};
 }
-function ke(t, n, r, i) {
+function Ae(t, n, r, i) {
 	let a = Math.max(6, Math.ceil(Math.max(n, r) / 256)), s = o(n, r, a), c = new Float32Array(s.width * s.height * 3), l = [
 		[],
 		[],
@@ -598,8 +598,8 @@ function ke(t, n, r, i) {
 	for (let o = 0; o < s.height; o++) for (let u = 0; u < s.width; u++) {
 		for (let e of l) e.length = 0;
 		for (let s = o * a; s < Math.min(r, (o + 1) * a); s++) for (let r = u * a; r < Math.min(n, (u + 1) * a); r++) l[i ? e(i, r, s) : 1].push(t[s * n + r]);
-		let d = D(l.flat());
-		for (let e = 0; e < 3; e++) c[(o * s.width + u) * 3 + e] = i && l[e].length ? D(l[e]) : d;
+		let d = E(l.flat());
+		for (let e = 0; e < 3; e++) c[(o * s.width + u) * 3 + e] = i && l[e].length ? E(l[e]) : d;
 	}
 	return {
 		block: a,
@@ -607,39 +607,39 @@ function ke(t, n, r, i) {
 		data: c
 	};
 }
-var Ae = (e, t) => Math.max(1, Math.floor(e / t));
-function je(t, n, r, i, a, o) {
-	let { signal: c, estimated: l } = Oe(t, n, i, a, o), u = ke(c, n, r, i), d = (t, n) => i ? e(i, t, n) : 1, f = new Float32Array(c.length);
+var je = (e, t) => Math.max(1, Math.floor(e / t));
+function Me(t, n, r, i, a, o) {
+	let { signal: c, estimated: l } = ke(t, n, i, a, o), u = Ae(c, n, r, i), d = (t, n) => i ? e(i, t, n) : 1, f = new Float32Array(c.length);
 	for (let e = 0; e < r; e++) for (let t = 0; t < n; t++) {
 		let r = e * n + t;
 		f[r] = c[r] - s(u, t + .5, e + .5, d(t, e));
 	}
-	let p = new Float32Array(n), m = Ae(r, 1500), h = [];
+	let p = new Float32Array(n), m = je(r, 1500), h = [];
 	for (let e = 0; e < n; e++) {
 		h.length = 0;
 		for (let t = 0; t < r; t += m) h.push(f[t * n + e]);
-		p[e] = D(h);
+		p[e] = E(h);
 	}
-	let g = new Float32Array(r), _ = Ae(n, 1500), v = [];
+	let g = new Float32Array(r), _ = je(n, 1500), v = [];
 	for (let e = 0; e < r; e++) {
 		v.length = 0;
 		for (let t = 0; t < n; t += _) v.push(f[e * n + t] - p[t]);
-		g[e] = D(v);
+		g[e] = E(v);
 	}
 	for (let e = 0; e < r; e++) for (let t = 0; t < n; t++) f[e * n + t] -= p[t] + g[e];
-	let y = [], b = Ae(f.length, 4e5);
+	let y = [], b = je(f.length, 4e5);
 	for (let e = 0; e < f.length; e += b) y.push(Math.abs(f[e]));
-	let x = 1.4826 * D(y), S = Math.max(8 * x, Te), C = [];
+	let x = 1.4826 * E(y), S = Math.max(8 * x, Ee), C = [];
 	for (let e = 0; e < f.length; e++) f[e] > S && C.push(e);
 	C.sort((e, t) => f[t] - f[e]);
-	let w = D(Array.from({ length: Math.ceil(c.length / b) }, (e, t) => c[t * b]));
+	let w = E(Array.from({ length: Math.ceil(c.length / b) }, (e, t) => c[t * b]));
 	return {
 		width: n,
 		height: r,
 		glow: u,
 		cols: p,
 		rows: g,
-		hot: Uint32Array.from(C.slice(0, Ee)),
+		hot: Uint32Array.from(C.slice(0, De)),
 		level: w,
 		noise: x,
 		blackEstimated: l
@@ -647,25 +647,25 @@ function je(t, n, r, i, a, o) {
 }
 //#endregion
 //#region src/match.ts
-var O = (e) => e.trim().toLowerCase().replace(/\s+/g, " ");
-function k(e, t) {
-	return O(e.model) !== "" && O(e.make) === O(t.make) && O(e.model) === O(t.model);
+var D = (e) => e.trim().toLowerCase().replace(/\s+/g, " ");
+function O(e, t) {
+	return D(e.model) !== "" && D(e.make) === D(t.make) && D(e.model) === D(t.model);
 }
-function A(e, t) {
+function k(e, t) {
 	return e.width === t.width && e.height === t.height;
 }
-function Me(e, t) {
-	return O(e.lens) === O(t.lens);
+function Ne(e, t) {
+	return D(e.lens) === D(t.lens);
 }
-var j = (e, t) => e > 0 && t > 0 ? Math.abs(Math.log2(e / t)) : 0, Ne = (e, t) => e !== null && t !== null ? Math.abs(e - t) / 864e5 : 0;
-function Pe(e, t) {
-	let n = e.temperature !== null && t.temperature !== null ? Math.abs(e.temperature - t.temperature) / 5 : 0;
-	return j(e.iso, t.iso) + j(e.shutter, t.shutter) + n + Ne(e.timestamp, t.timestamp) / 3650;
-}
+var A = (e, t) => e > 0 && t > 0 ? Math.abs(Math.log2(e / t)) : 0, Pe = (e, t) => e !== null && t !== null ? Math.abs(e - t) / 864e5 : 0;
 function Fe(e, t) {
-	return 2 * j(e.aperture, t.aperture) + j(e.focal, t.focal) + Ne(e.timestamp, t.timestamp) / 3650;
+	let n = e.temperature !== null && t.temperature !== null ? Math.abs(e.temperature - t.temperature) / 5 : 0;
+	return A(e.iso, t.iso) + A(e.shutter, t.shutter) + n + Pe(e.timestamp, t.timestamp) / 3650;
 }
-function Ie(e, t, n) {
+function Ie(e, t) {
+	return 2 * A(e.aperture, t.aperture) + A(e.focal, t.focal) + Pe(e.timestamp, t.timestamp) / 3650;
+}
+function Le(e, t, n) {
 	let r = null;
 	for (let i of t) {
 		let t = n(e, i.shot);
@@ -679,41 +679,41 @@ function Ie(e, t, n) {
 		reason: "no match"
 	};
 }
-function Le(e, t) {
-	let n = t.filter((t) => t.kind === "dark" && k(e, t.shot));
+function Re(e, t) {
+	let n = t.filter((t) => t.kind === "dark" && O(e, t.shot));
 	if (n.length === 0) return {
 		master: null,
 		reason: `No dark frame from the ${e.model || "camera"} yet.`
 	};
-	let r = n.filter((t) => A(e, t.shot));
+	let r = n.filter((t) => k(e, t.shot));
 	return r.length === 0 ? {
 		master: null,
 		reason: "No dark frame at this photo's frame size."
-	} : Ie(e, r, Pe);
+	} : Le(e, r, Fe);
 }
-function Re(e, t) {
-	let n = t.filter((t) => t.kind === "flat" && k(e, t.shot));
+function ze(e, t) {
+	let n = t.filter((t) => t.kind === "flat" && O(e, t.shot));
 	if (n.length === 0) return {
 		master: null,
 		reason: `No flat field from the ${e.model || "camera"} yet.`
 	};
-	let r = n.filter((t) => A(e, t.shot));
+	let r = n.filter((t) => k(e, t.shot));
 	if (r.length === 0) return {
 		master: null,
 		reason: "No flat field at this photo's frame size."
 	};
-	let i = r.filter((t) => Me(e, t.shot));
+	let i = r.filter((t) => Ne(e, t.shot));
 	return i.length === 0 ? {
 		master: null,
 		reason: e.lens ? `No flat field with the ${e.lens}.` : "No flat field without a recorded lens."
-	} : Ie(e, i, Fe);
+	} : Le(e, i, Ie);
 }
-function ze(e, t) {
-	return k(e, t.shot) ? A(e, t.shot) ? null : "It's at another frame size." : "It's from another camera.";
+function Be(e, t) {
+	return O(e, t.shot) ? k(e, t.shot) ? null : "It's at another frame size." : "It's from another camera.";
 }
 //#endregion
 //#region src/library.ts
-function Be(e) {
+function Ve(e) {
 	return {
 		make: e.make,
 		model: e.model,
@@ -728,36 +728,36 @@ function Be(e) {
 		height: e.height
 	};
 }
-var M = class extends Error {}, N = (e) => e.length ? D(e) : 0;
-function Ve(e, t) {
+var j = class extends Error {}, M = (e) => e.length ? E(e) : 0;
+function He(e, t) {
 	let n = e.map((e) => e.temperature).filter((e) => e !== null), r = e.map((e) => e.timestamp).filter((e) => e !== null);
 	return {
 		...t,
-		iso: N(e.map((e) => e.iso)),
-		shutter: N(e.map((e) => e.shutter)),
-		aperture: N(e.map((e) => e.aperture)),
-		focal: N(e.map((e) => e.focal)),
+		iso: M(e.map((e) => e.iso)),
+		shutter: M(e.map((e) => e.shutter)),
+		aperture: M(e.map((e) => e.aperture)),
+		focal: M(e.map((e) => e.focal)),
 		temperature: n.length ? n.reduce((e, t) => e + t, 0) / n.length : null,
 		timestamp: r.length ? Math.max(...r) : null
 	};
 }
-async function He(e, t, n, r, o = Date.now()) {
-	if (t < 1) throw new M("Pick at least one frame.");
-	let s = new De(), c = [], l = null;
+async function Ue(e, t, n, r, o = Date.now()) {
+	if (t < 1) throw new j("Pick at least one frame.");
+	let s = new Oe(), c = [], l = null;
 	for (let r = 0; r < t; r++) {
-		let { name: t, info: i, readout: a } = await n(r), o = ge(i);
-		if (o) throw new M(`${t} can't be used: ${o}.`);
-		let u = Be(i);
+		let { name: t, info: i, readout: a } = await n(r), o = _e(i);
+		if (o) throw new j(`${t} can't be used: ${o}.`);
+		let u = Ve(i);
 		if (l) {
-			if (!k(l.shot, u)) throw new M(`${t} is from another camera (${u.make} ${u.model}).`);
-			if (!A(l.shot, u)) throw new M(`${t} has another frame size (${u.width} × ${u.height}).`);
-			if (e === "flat" && !Me(l.shot, u)) throw new M(`${t} was shot with another lens (${u.lens || "none recorded"}).`);
+			if (!O(l.shot, u)) throw new j(`${t} is from another camera (${u.make} ${u.model}).`);
+			if (!k(l.shot, u)) throw new j(`${t} has another frame size (${u.width} × ${u.height}).`);
+			if (e === "flat" && !Ne(l.shot, u)) throw new j(`${t} was shot with another lens (${u.lens || "none recorded"}).`);
 		} else l = {
 			info: i,
 			readout: a,
 			shot: u
 		};
-		let d = ve(a);
+		let d = ye(a);
 		s.add({
 			width: d.width,
 			height: d.height,
@@ -772,14 +772,14 @@ async function He(e, t, n, r, o = Date.now()) {
 			timestamp: u.timestamp
 		});
 	}
-	if (!l) throw new M("Pick at least one frame.");
-	let { info: d, readout: f } = l, p = s.width, m = s.height, h = [], g = _e(d), _ = we(d.black, xe(f, g), Ce(d));
+	if (!l) throw new j("Pick at least one frame.");
+	let { info: d, readout: f } = l, p = s.width, m = s.height, h = [], g = ve(d), _ = Te(d.black, Se(f, g), we(d));
 	_.source === "masked" && h.push("Black level measured from the sensor's masked border.");
 	let v = s.mean(), y = {
 		id: r,
 		kind: e,
 		created: o,
-		shot: Ve(c, l.shot),
+		shot: He(c, l.shot),
 		frames: c,
 		black: _.black,
 		blackSource: _.source,
@@ -787,7 +787,7 @@ async function He(e, t, n, r, o = Date.now()) {
 		notes: h
 	};
 	if (e === "dark") {
-		let e = je(v, p, m, g, _.black, d.white);
+		let e = Me(v, p, m, g, _.black, d.white);
 		return e.blackEstimated && (y.blackSource = "frame", h.push("The file's black level didn't fit these frames, so their own median level stands in for it: dark current that is even across the frame isn't taken off.")), g || h.push("X-Trans: the dark's glow is taken off all colours alike."), y.hot = e.hot.length, y.level = e.level, {
 			summary: y,
 			dark: e
@@ -807,33 +807,33 @@ async function He(e, t, n, r, o = Date.now()) {
 		flat: S
 	};
 }
-function P(e) {
-	return [e.kind === "dark" ? "Dark" : "Flat", ...We(e)].join(" · ");
-}
-function Ue(e) {
-	let t = We(e);
-	return t.length ? t.join(" · ") : P(e);
+function N(e) {
+	return [e.kind === "dark" ? "Dark" : "Flat", ...Ge(e)].join(" · ");
 }
 function We(e) {
-	let t = [];
-	return e.kind === "flat" && e.shot.lens && t.push(e.shot.lens), e.kind === "flat" && e.shot.focal > 0 && t.push(`${Math.round(e.shot.focal)} mm`), e.kind === "flat" && e.shot.aperture > 0 && t.push(`f/${e.shot.aperture.toFixed(1).replace(/\.0$/, "")}`), e.kind === "dark" && e.shot.iso > 0 && t.push(`ISO ${Math.round(e.shot.iso)}`), e.kind === "dark" && e.shot.shutter > 0 && t.push(Ge(e.shot.shutter)), t;
+	let t = Ge(e);
+	return t.length ? t.join(" · ") : N(e);
 }
 function Ge(e) {
+	let t = [];
+	return e.kind === "flat" && e.shot.lens && t.push(e.shot.lens), e.kind === "flat" && e.shot.focal > 0 && t.push(`${Math.round(e.shot.focal)} mm`), e.kind === "flat" && e.shot.aperture > 0 && t.push(`f/${e.shot.aperture.toFixed(1).replace(/\.0$/, "")}`), e.kind === "dark" && e.shot.iso > 0 && t.push(`ISO ${Math.round(e.shot.iso)}`), e.kind === "dark" && e.shot.shutter > 0 && t.push(Ke(e.shot.shutter)), t;
+}
+function Ke(e) {
 	return e >= .5 ? `${Number(e.toFixed(1))} s` : `1/${Math.round(1 / e)} s`;
 }
 //#endregion
 //#region src/rt.ts
-var F, I;
-function Ke(e) {
-	I = e, F = e.react;
+var P, F;
+function qe(e) {
+	F = e, P = e.react;
 }
 //#endregion
 //#region src/libraw.ts
-var qe = class {
+var Je = class {
 	worker;
 	chain = Promise.resolve();
 	constructor() {
-		this.worker = new Worker(I.assetUrl("dist/libraw/worker.js"), { type: "module" });
+		this.worker = new Worker(F.assetUrl("dist/libraw/worker.js"), { type: "module" });
 	}
 	call(e, t, n = []) {
 		let r = () => new Promise((r, i) => {
@@ -869,19 +869,19 @@ var qe = class {
 		this.worker.terminate();
 	}
 };
-async function Je(e, t) {
+async function Ye(e, t) {
 	await e.open(await t.arrayBuffer());
 	let n = await e.rawImageData();
 	if (!n || n.data.length < n.raw_width * n.raw_height || n.raw_width === 0) throw Error("LibRaw read no sensor data from it");
 	return {
-		info: he(await e.metadata(), me(n)),
+		info: ge(await e.metadata(), he(n)),
 		readout: n
 	};
 }
-async function Ye(e, t) {
+async function Xe(e, t) {
 	await e.open(await t.arrayBuffer());
 	let n = await e.metadata(), r = (e) => typeof n?.[e] == "number" ? n[e] : 0;
-	return he(n, me({
+	return ge(n, he({
 		raw_width: r("raw_width"),
 		raw_height: r("raw_height"),
 		top_margin: r("top_margin"),
@@ -890,7 +890,7 @@ async function Ye(e, t) {
 		height: r("height")
 	}));
 }
-var Xe = {
+var Ze = {
 	A: .5323,
 	B: 1.2015,
 	C: .0293,
@@ -898,7 +898,7 @@ var Xe = {
 	E: 1.9616,
 	F: .2281,
 	G: +.051500000000000073.toFixed(4)
-}, Ze = [
+}, Qe = [
 	[
 		1.6638,
 		-.5403,
@@ -915,7 +915,7 @@ var Xe = {
 		1.427
 	]
 ];
-function Qe(e) {
+function $e(e) {
 	let [[t, n, r], [i, a, o], [s, c, l]] = e, u = a * l - o * c, d = o * s - i * l, f = i * c - a * s, p = 1 / (t * u + n * d + r * f);
 	return [
 		[
@@ -935,7 +935,7 @@ function Qe(e) {
 		]
 	];
 }
-function L(e) {
+function I(e) {
 	return [
 		e[0][0],
 		e[1][0],
@@ -948,8 +948,8 @@ function L(e) {
 		e[2][2]
 	];
 }
-function $e(e, t) {
-	let n = e.rgbCam ?? Ze, r = ye(e), i = typeof t == "number" && Number.isFinite(t) ? 2 ** -t : 1, a = (e) => [
+function et(e, t) {
+	let n = e.rgbCam ?? Qe, r = be(e), i = typeof t == "number" && Number.isFinite(t) ? 2 ** -t : 1, a = (e) => [
 		n[e][0] * r[0] * i,
 		n[e][1] * r[1] * i,
 		n[e][2] * r[2] * i
@@ -962,37 +962,37 @@ function $e(e, t) {
 }
 //#endregion
 //#region src/params.ts
-var R = "flat-field-dark-frame", z = `${R}.correct`, et = `${R}.panel`, tt = `${R}.library`, B = (e) => `${z}.${e}`, V = {
+var L = "flat-field-dark-frame", R = `${L}.correct`, tt = `${L}.panel`, nt = `${L}.library`, z = (e) => `${R}.${e}`, B = {
 	dark: "darkMaster",
 	flat: "flatMaster"
-}, H = "auto", nt = {
+}, V = "auto", rt = {
 	dark: !1,
-	darkPick: H,
+	darkPick: V,
 	flat: !1,
-	flatPick: H,
+	flatPick: V,
 	blur: "area",
 	radius: 32,
 	clip: 0
+}, H = {
+	darkPick: z("darkPick"),
+	flatPick: z("flatPick"),
+	blur: z("blur"),
+	radius: z("radius")
 }, U = {
-	darkPick: B("darkPick"),
-	flatPick: B("flatPick"),
-	blur: B("blur"),
-	radius: B("radius")
+	darkOn: z("darkOn"),
+	flatOn: z("flatOn"),
+	clip: z("clip"),
+	pass: z("pass"),
+	toSensorUv: z("toSensorUv"),
+	sensorSize: z("sensorSize"),
+	toSensor: z("toSensor"),
+	toWorking: z("toWorking"),
+	darkSig: z("darkSig"),
+	flatSig: z("flatSig")
 }, W = {
-	darkOn: B("darkOn"),
-	flatOn: B("flatOn"),
-	clip: B("clip"),
-	pass: B("pass"),
-	toSensorUv: B("toSensorUv"),
-	sensorSize: B("sensorSize"),
-	toSensor: B("toSensor"),
-	toWorking: B("toWorking"),
-	darkSig: B("darkSig"),
-	flatSig: B("flatSig")
-}, G = {
-	dark: B(V.dark),
-	flat: B(V.flat)
-}, rt = L(Ze), it = L(Qe(Ze)), at = [
+	dark: z(B.dark),
+	flat: z(B.flat)
+}, it = I(Qe), at = I($e(Qe)), ot = [
 	1,
 	0,
 	0,
@@ -1002,28 +1002,28 @@ var R = "flat-field-dark-frame", z = `${R}.correct`, et = `${R}.panel`, tt = `${
 	0,
 	0,
 	1
-], K = [-1, -1], ot = (e, t) => typeof e == "number" && Number.isFinite(e) ? e : t;
-function st(e) {
-	let t = e(U.blur), n = e(U.darkPick), r = e(U.flatPick);
+], G = [-1, -1], st = (e, t) => typeof e == "number" && Number.isFinite(e) ? e : t;
+function K(e) {
+	let t = e(H.blur), n = e(H.darkPick), r = e(H.flatPick);
 	return {
-		dark: ot(e(W.darkOn), 0) > .5,
-		darkPick: typeof n == "string" && n ? n : H,
-		flat: ot(e(W.flatOn), 0) > .5,
-		flatPick: typeof r == "string" && r ? r : H,
-		blur: c.includes(t) ? t : nt.blur,
-		radius: Math.min(200, Math.max(0, Math.round(ot(e(U.radius), nt.radius)))),
-		clip: Math.min(1, Math.max(0, ot(e(W.clip), 0)))
+		dark: st(e(U.darkOn), 0) > .5,
+		darkPick: typeof n == "string" && n ? n : V,
+		flat: st(e(U.flatOn), 0) > .5,
+		flatPick: typeof r == "string" && r ? r : V,
+		blur: c.includes(t) ? t : rt.blur,
+		radius: Math.min(200, Math.max(0, Math.round(st(e(H.radius), rt.radius)))),
+		clip: Math.min(1, Math.max(0, st(e(U.clip), 0)))
 	};
 }
 function ct(e) {
 	let t = {};
-	return e.dark !== void 0 && (t[W.darkOn] = +!!e.dark), e.flat !== void 0 && (t[W.flatOn] = +!!e.flat), e.darkPick !== void 0 && (t[U.darkPick] = e.darkPick), e.flatPick !== void 0 && (t[U.flatPick] = e.flatPick), e.blur !== void 0 && (t[U.blur] = e.blur), e.radius !== void 0 && (t[U.radius] = e.radius), e.clip !== void 0 && (t[W.clip] = e.clip), t;
+	return e.dark !== void 0 && (t[U.darkOn] = +!!e.dark), e.flat !== void 0 && (t[U.flatOn] = +!!e.flat), e.darkPick !== void 0 && (t[H.darkPick] = e.darkPick), e.flatPick !== void 0 && (t[H.flatPick] = e.flatPick), e.blur !== void 0 && (t[H.blur] = e.blur), e.radius !== void 0 && (t[H.radius] = e.radius), e.clip !== void 0 && (t[U.clip] = e.clip), t;
 }
 var lt = [
+	...Object.values(H),
 	...Object.values(U),
-	...Object.values(W),
-	...Object.values(G)
-], ut = `${R}.library`;
+	...Object.values(W)
+], ut = `${L}.library`;
 function dt(e) {
 	if (typeof e != "object" || !e) return null;
 	let t = e;
@@ -1191,7 +1191,7 @@ function Ot(e, t, n, r, i, a) {
 			state: "none",
 			reason: `The ${a === "dark" ? "dark frame" : "flat field"} picked for this photo is no longer in the library.`
 		};
-		let n = ze(i, e);
+		let n = Be(i, e);
 		return n ? {
 			state: "none",
 			reason: n
@@ -1212,11 +1212,11 @@ function Ot(e, t, n, r, i, a) {
 	};
 }
 var q = {
-	[W.pass]: 0,
-	[W.darkSig]: K,
-	[W.flatSig]: K,
-	[G.dark]: "",
-	[G.flat]: ""
+	[U.pass]: 0,
+	[U.darkSig]: G,
+	[U.flatSig]: G,
+	[W.dark]: "",
+	[W.flat]: ""
 };
 function kt(e, t, n, r) {
 	let i = {
@@ -1254,7 +1254,7 @@ function kt(e, t, n, r) {
 		mirrors: q,
 		flatNeed: null
 	};
-	let a = n.info, o = Be(a), s = Ot(e.dark, e.darkPick, () => Le(o, r), r, o, "dark"), c = Ot(e.flat, e.flatPick, () => Re(o, r), r, o, "flat"), l = {
+	let a = n.info, o = Ve(a), s = Ot(e.dark, e.darkPick, () => Re(o, r), r, o, "dark"), c = Ot(e.flat, e.flatPick, () => ze(o, r), r, o, "flat"), l = {
 		blocked: null,
 		reading: !1,
 		dark: s,
@@ -1265,7 +1265,7 @@ function kt(e, t, n, r) {
 		mirrors: q,
 		flatNeed: null
 	};
-	let u = $e(a, t.rawExposureBias), d = Qe(u), f = s.state === "matched" ? Ct(s.master.id) : "", p = c.state === "matched" ? {
+	let u = et(a, t.rawExposureBias), d = $e(u), f = s.state === "matched" ? Ct(s.master.id) : "", p = c.state === "matched" ? {
 		id: c.master.id,
 		blur: e.blur,
 		radius: e.radius,
@@ -1274,15 +1274,15 @@ function kt(e, t, n, r) {
 	return {
 		status: l,
 		mirrors: {
-			[W.pass]: 1,
-			[W.toSensorUv]: bt(yt(a.flip, vt(t.rotation, t.orientation))),
-			[W.sensorSize]: [a.width, a.height],
-			[W.toSensor]: L(d),
-			[W.toWorking]: L(u),
-			[W.darkSig]: f ? y(f) : K,
-			[W.flatSig]: p ? y(p.name) : K,
-			[G.dark]: f,
-			[G.flat]: p?.name ?? ""
+			[U.pass]: 1,
+			[U.toSensorUv]: bt(yt(a.flip, vt(t.rotation, t.orientation))),
+			[U.sensorSize]: [a.width, a.height],
+			[U.toSensor]: I(d),
+			[U.toWorking]: I(u),
+			[U.darkSig]: f ? y(f) : G,
+			[U.flatSig]: p ? y(p.name) : G,
+			[W.dark]: f,
+			[W.flat]: p?.name ?? ""
 		},
 		flatNeed: p
 	};
@@ -1397,7 +1397,7 @@ function Q(e) {
 	}
 	return t.includes(".") ? t : `${t}.0`;
 }
-var { A: qt, B: Jt, C: Yt, D: Xt, E: Zt, F: Qt, G: $t } = Xe, en = -1e4, tn = `${`
+var { A: qt, B: Jt, C: Yt, D: Xt, E: Zt, F: Qt, G: $t } = Ze, en = -1e4, tn = `${`
 float ffBase(float x) {
   float c = clamp(x, 0.0, 1.0);
   return c * ((${Q(qt)} * c + ${Q(Jt)}) * c + ${Q(Yt)}) / (((${Q(Xt)} * c + ${Q(Zt)}) * c + ${Q(Qt)}) * c + ${Q($t)})
@@ -1512,7 +1512,7 @@ float ffPacked(sampler2D t, highp int row0, highp int i) {
 }`;
 function an() {
 	return {
-		id: z,
+		id: R,
 		name: "Flat field and dark frame",
 		phase: "decode",
 		priority: 1,
@@ -1525,7 +1525,8 @@ function an() {
 				range: {
 					min: 0,
 					max: 1
-				}
+				},
+				display: { options: ["Off", "On"] }
 			},
 			{
 				key: "flatOn",
@@ -1534,7 +1535,8 @@ function an() {
 				range: {
 					min: 0,
 					max: 1
-				}
+				},
+				display: { options: ["Off", "On"] }
 			},
 			{
 				key: "clip",
@@ -1543,6 +1545,10 @@ function an() {
 				range: {
 					min: 0,
 					max: 1
+				},
+				display: {
+					scale: 100,
+					decimals: 0
 				}
 			},
 			{
@@ -1557,7 +1563,7 @@ function an() {
 			{
 				key: "toSensorUv",
 				glslType: "mat3",
-				default: at
+				default: ot
 			},
 			{
 				key: "sensorSize",
@@ -1567,30 +1573,30 @@ function an() {
 			{
 				key: "toSensor",
 				glslType: "mat3",
-				default: it
+				default: at
 			},
 			{
 				key: "toWorking",
 				glslType: "mat3",
-				default: rt
+				default: it
 			},
 			{
 				key: "darkSig",
 				glslType: "vec2",
-				default: K
+				default: G
 			},
 			{
 				key: "flatSig",
 				glslType: "vec2",
-				default: K
+				default: G
 			}
 		],
 		textures: [{
-			key: V.dark,
+			key: B.dark,
 			kind: "dynamic",
 			format: "rgba16f"
 		}, {
-			key: V.flat,
+			key: B.flat,
 			kind: "dynamic",
 			format: "rgba16f"
 		}],
@@ -1640,13 +1646,13 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 	format: "rgba16f",
 	version: 1
 }), un = [{
-	texture: V.dark,
-	name: G.dark,
-	signature: W.darkSig
+	texture: B.dark,
+	name: W.dark,
+	signature: U.darkSig
 }, {
-	texture: V.flat,
-	name: G.flat,
-	signature: W.flatSig
+	texture: B.flat,
+	name: W.flat,
+	signature: U.flatSig
 }], dn = class {
 	api;
 	summaries = /* @__PURE__ */ new Map();
@@ -1685,18 +1691,18 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 	}
 	constructor(e, t = {}) {
 		this.api = e, this.io = t.io ?? {
-			info: async (e) => Ye(this.worker(), e),
+			info: async (e) => Xe(this.worker(), e),
 			frames: () => {
-				let e = new qe();
+				let e = new Je();
 				return {
-					read: (t) => Je(e, t),
+					read: (t) => Ye(e, t),
 					dispose: () => e.dispose()
 				};
 			}
 		}, this.store = t.store ?? Kt, this.openNews = t.news ?? ft, this.flats = t.flats ?? new le();
 	}
 	async start() {
-		this.api.registerProcessingStage(an()), this.api.setStageTextureProvider(z, V.dark, (e) => this.darkTexture(e)), this.api.setStageTextureProvider(z, V.flat, (e, t) => this.flatTexture(e, t));
+		this.api.registerProcessingStage(an()), this.api.setStageTextureProvider(R, B.dark, (e) => this.darkTexture(e)), this.api.setStageTextureProvider(R, B.flat, (e, t) => this.flatTexture(e, t));
 		let e = this.api.stores.useDevelopStore;
 		this.unsubscribers.push(e.subscribe((e, t) => {
 			(e.photoId !== t.photoId || e.paramBag !== t.paramBag) && this.refresh();
@@ -1721,7 +1727,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 	stop() {
 		this.running = !1;
 		for (let e of this.unsubscribers) e();
-		this.unsubscribers = [], this.line?.close(), this.line = null, this.wanted = null, this.setOverride({}), this.api.setStageTextureProvider(z, V.dark, null), this.api.setStageTextureProvider(z, V.flat, null), this.flats.dispose(), this.infoWorker?.dispose(), this.infoWorker = null, this.infoIdle && clearTimeout(this.infoIdle), this.api.unregisterProcessingStage(z);
+		this.unsubscribers = [], this.line?.close(), this.line = null, this.wanted = null, this.setOverride({}), this.api.setStageTextureProvider(R, B.dark, null), this.api.setStageTextureProvider(R, B.flat, null), this.flats.dispose(), this.infoWorker?.dispose(), this.infoWorker = null, this.infoIdle && clearTimeout(this.infoIdle), this.api.unregisterProcessingStage(R);
 	}
 	get masters() {
 		return this.summaryList;
@@ -1744,9 +1750,9 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 			total: t.length
 		}, this.emit();
 		try {
-			let r = Math.random().toString(36).slice(2, 10), i = await He(e, t.length, async (r) => {
+			let r = Math.random().toString(36).slice(2, 10), i = await Ue(e, t.length, async (r) => {
 				let i = await n.read(t[r]).catch((e) => {
-					throw new M(`${t[r].name} couldn't be read: ${e instanceof Error ? e.message : String(e)}.`);
+					throw new j(`${t[r].name} couldn't be read: ${e instanceof Error ? e.message : String(e)}.`);
 				});
 				return this.progress = {
 					kind: e,
@@ -1762,7 +1768,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 				id: r
 			}), this.changedLibrary(), this.refresh(), null;
 		} catch (e) {
-			return e instanceof M ? e.message : `The master couldn't be built: ${e instanceof Error ? e.message : String(e)}.`;
+			return e instanceof j ? e.message : `The master couldn't be built: ${e instanceof Error ? e.message : String(e)}.`;
 		} finally {
 			n.dispose(), this.progress = null, this.emit();
 		}
@@ -1774,7 +1780,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 		}));
 	}
 	forget(e) {
-		this.summaries.delete(e), this.flats.forget(e), this.api.dropStageTextureVariants(z, V.dark, Ct(e)), this.api.dropStageTextureVariants(z, V.flat), this.changedLibrary(), this.refresh();
+		this.summaries.delete(e), this.flats.forget(e), this.api.dropStageTextureVariants(R, B.dark, Ct(e)), this.api.dropStageTextureVariants(R, B.flat), this.changedLibrary(), this.refresh();
 	}
 	tell(e) {
 		try {
@@ -1806,7 +1812,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 		let r = {
 			...t.paramBag,
 			...e
-		}, i = st((e) => r[e]), a = sn(n), o = this.sensors.get(cn(n)) ?? null;
+		}, i = K((e) => r[e]), a = sn(n), o = this.sensors.get(cn(n)) ?? null;
 		if (!i.dark && !i.flat || a.isRaw && !o) return e;
 		let s = At(r, kt(i, a, o, this.masters).mirrors) ?? {};
 		return this.follow(n.id, {
@@ -1847,7 +1853,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 			for (; this.wanted && this.running;) {
 				let e = this.wanted, t = this.target;
 				this.wanted = null;
-				let n = await Promise.all(e.map(([e, t]) => this.api.prepareStageTextureVariant(z, e, t).then(() => null, (n) => [
+				let n = await Promise.all(e.map(([e, t]) => this.api.prepareStageTextureVariant(R, e, t).then(() => null, (n) => [
 					e,
 					t,
 					n instanceof Error ? n.message : String(n)
@@ -1861,7 +1867,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 					for (let e of n) {
 						if (!e) continue;
 						let [t, n, r] = e;
-						$(`the texture ${n} couldn't be made`)(r), this.unmadeNote = `The ${t === V.dark ? "dark frame" : "flat field"} for these settings couldn't be made (${r}), so the photo is shown without it.`;
+						$(`the texture ${n} couldn't be made`)(r), this.unmadeNote = `The ${t === B.dark ? "dark frame" : "flat field"} for these settings couldn't be made (${r}), so the photo is shown without it.`;
 					}
 					this.setOverride({}), this.emit();
 				}
@@ -1879,7 +1885,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 	worker() {
 		return this.infoIdle && clearTimeout(this.infoIdle), this.infoIdle = setTimeout(() => {
 			this.infoWorker?.dispose(), this.infoWorker = null;
-		}, 3e4), this.infoWorker ??= new qe(), this.infoWorker;
+		}, 3e4), this.infoWorker ??= new Je(), this.infoWorker;
 	}
 	sensorOf(e) {
 		let t = cn(e), n = this.sensors.get(t);
@@ -1895,7 +1901,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 			};
 			let i;
 			try {
-				let e = await this.io.info(r), t = ge(e);
+				let e = await this.io.info(r), t = _e(e);
 				i = t ? {
 					info: null,
 					unsupported: t
@@ -1924,7 +1930,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 			});
 			return;
 		}
-		let n = e.paramBag, r = st((e) => n[e]), i = sn(t), a = null;
+		let n = e.paramBag, r = K((e) => n[e]), i = sn(t), a = null;
 		if ((r.dark || r.flat) && i.isRaw) {
 			let e = this.sensorOf(t);
 			if (e instanceof Promise) return this.setStatus(kt(r, i, null, this.masters).status), await e, this.refresh();
@@ -1957,7 +1963,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 				}), c = this.api.stores.useDevelopStore.getState().photoId === a, l = {
 					...c ? this.api.stores.useDevelopStore.getState().paramBag : (await this.api.catalog.getLook(a)).paramBag,
 					...s
-				}, u = kt(st((e) => l[e]), sn(e), o, this.masters), d = u.status.dark.state === "matched", f = u.status.flat.state === "matched";
+				}, u = kt(K((e) => l[e]), sn(e), o, this.masters), d = u.status.dark.state === "matched", f = u.status.flat.state === "matched";
 				if (!d && !f) {
 					n++;
 					continue;
@@ -1975,7 +1981,7 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 					this.follow(a, {
 						...e.paramBag,
 						...p
-					}), e.setDynParams(p), await e.commitEdit("Match calibration frames");
+					}), e.setDynParams(p), await e.commitEdit("Match calibration frames", { detail: pn(d, f) });
 				} else await this.api.catalog.applyBagPatch(a, p, "Match calibration frames");
 				t++, d && r++, f && i++;
 			} catch (e) {
@@ -1994,88 +2000,88 @@ var cn = (e) => `${e.id}:${e.fileSize}:${e.dateCreated}`, ln = (e) => ({
 	vertical: "Vertical",
 	horizontal: "Horizontal",
 	"vertical-horizontal": "Vertical + horizontal"
-};
-Object.values(U);
+}, pn = (e, t) => e && t ? "Dark frame and flat field" : e ? "Dark frame" : "Flat field";
+Object.values(H);
 //#endregion
 //#region src/Panel.tsx
-function pn(e) {
-	let [, t] = F.useReducer((e) => e + 1, 0);
-	return F.useEffect(() => e.subscribe(t), [e]), e;
-}
 function mn(e) {
+	let [, t] = P.useReducer((e) => e + 1, 0);
+	return P.useEffect(() => e.subscribe(t), [e]), e;
+}
+function hn(e) {
 	if (e.state === "off") return null;
 	if (e.state === "none") return e.reason;
-	let t = e.master, n = t.kind === "dark" ? `ISO ${Math.round(t.shot.iso)}, ${Ge(t.shot.shutter)}` : `${t.shot.lens || "no lens recorded"}, f/${t.shot.aperture.toFixed(1)}, ${Math.round(t.shot.focal)} mm`, r = t.frames.length === 1 ? "1 frame" : `${t.frames.length} frames`;
+	let t = e.master, n = t.kind === "dark" ? `ISO ${Math.round(t.shot.iso)}, ${Ke(t.shot.shutter)}` : `${t.shot.lens || "no lens recorded"}, f/${t.shot.aperture.toFixed(1)}, ${Math.round(t.shot.focal)} mm`, r = t.frames.length === 1 ? "1 frame" : `${t.frames.length} frames`;
 	return `${e.auto ? "Matched" : "Using"}: ${n} (${r}).`;
 }
-function hn(e, t, n) {
+function gn(e, t, n) {
 	return [{
-		value: H,
-		label: n.state === "matched" && n.auto ? `Automatic (${Ue(n.master)})` : "Automatic"
+		value: V,
+		label: n.state === "matched" && n.auto ? `Automatic (${We(n.master)})` : "Automatic"
 	}, ...t.filter((t) => t.kind === e).map((e) => ({
 		value: e.id,
-		label: `${Ue(e)} · ${e.shot.model}`
+		label: `${We(e)} · ${e.shot.model}`
 	}))];
 }
-function gn(e, t, n) {
-	if (e === "auto") return n.state === "matched" && n.auto ? `Automatic: ${P(n.master)} · ${n.master.shot.model}` : void 0;
+function _n(e, t, n) {
+	if (e === "auto") return n.state === "matched" && n.auto ? `Automatic: ${N(n.master)} · ${n.master.shot.model}` : void 0;
 	let r = t.find((t) => t.id === e);
-	return r ? `${P(r)} · ${r.shot.model}` : void 0;
+	return r ? `${N(r)} · ${r.shot.model}` : void 0;
 }
-function _n(e) {
+function vn(e) {
 	return function() {
-		let t = pn(e), { Slider: n } = I.components, { Select: r, Stack: i, Button: a, Field: o, Section: s, Text: l, LoadingDots: u, useDelayedFlag: d } = I.ui, f = I.develop.useParamScope(), p = st(f.getParam), m = t.status, h = d(m.reading), g = (e) => f.commit(e), _ = (e, n) => {
-			f.setParams(t.withMirrors(ct(e))), n && g(n);
-		}, v = (e) => e ? /* @__PURE__ */ F.createElement(l, {
+		let t = mn(e), { Slider: n } = F.components, { Select: r, Stack: i, Button: a, Field: o, Section: s, Text: l, LoadingDots: u, useDelayedFlag: d } = F.ui, f = F.develop.useParamScope(), p = K(f.getParam), m = t.status, h = d(m.reading), g = (e, t) => f.commit(e, { detail: t }), _ = (e, n, r) => {
+			f.setParams(t.withMirrors(ct(e))), n && g(n, r);
+		}, v = (e) => e ? "On" : "Off", y = (e, n) => gn(e, t.masters, e === "dark" ? m.dark : m.flat).find((e) => e.value === n)?.label, b = (e) => e ? /* @__PURE__ */ P.createElement(l, {
 			tone: "muted",
 			size: "xs"
 		}, e) : null;
-		return /* @__PURE__ */ F.createElement(i, {
+		return /* @__PURE__ */ P.createElement(i, {
 			gap: 6,
 			style: { padding: 12 }
-		}, v(t.notice), v(m.blocked), h ? /* @__PURE__ */ F.createElement(l, {
+		}, b(t.notice), b(m.blocked), h ? /* @__PURE__ */ P.createElement(l, {
 			tone: "muted",
 			size: "xs",
 			role: "status"
-		}, /* @__PURE__ */ F.createElement(u, { label: "Reading the photo's sensor details" })) : null, /* @__PURE__ */ F.createElement(s, {
+		}, /* @__PURE__ */ P.createElement(u, { label: "Reading the photo's sensor details" })) : null, /* @__PURE__ */ P.createElement(s, {
 			title: "Dark frame",
 			enabled: p.dark,
-			onEnabledChange: (e) => _({ dark: e }, e ? "Dark frame on" : "Dark frame off")
-		}, /* @__PURE__ */ F.createElement(i, { gap: 6 }, /* @__PURE__ */ F.createElement(r, {
+			onEnabledChange: (e) => _({ dark: e }, e ? "Dark frame on" : "Dark frame off", v(e))
+		}, /* @__PURE__ */ P.createElement(i, { gap: 6 }, /* @__PURE__ */ P.createElement(r, {
 			value: p.darkPick,
 			ariaLabel: "Dark frame master",
-			title: gn(p.darkPick, t.masters, m.dark),
-			options: hn("dark", t.masters, m.dark),
-			onChange: (e) => _({ darkPick: e }, "Dark frame master")
-		}), v(mn(m.dark)))), /* @__PURE__ */ F.createElement(s, {
+			title: _n(p.darkPick, t.masters, m.dark),
+			options: gn("dark", t.masters, m.dark),
+			onChange: (e) => _({ darkPick: e }, "Dark frame master", y("dark", e))
+		}), b(hn(m.dark)))), /* @__PURE__ */ P.createElement(s, {
 			title: "Flat field",
 			enabled: p.flat,
-			onEnabledChange: (e) => _({ flat: e }, e ? "Flat field on" : "Flat field off")
-		}, /* @__PURE__ */ F.createElement(i, { gap: 6 }, /* @__PURE__ */ F.createElement(r, {
+			onEnabledChange: (e) => _({ flat: e }, e ? "Flat field on" : "Flat field off", v(e))
+		}, /* @__PURE__ */ P.createElement(i, { gap: 6 }, /* @__PURE__ */ P.createElement(r, {
 			value: p.flatPick,
 			ariaLabel: "Flat field master",
-			title: gn(p.flatPick, t.masters, m.flat),
-			options: hn("flat", t.masters, m.flat),
-			onChange: (e) => _({ flatPick: e }, "Flat field master")
-		}), v(mn(m.flat)), /* @__PURE__ */ F.createElement(o, { label: "Blur" }, /* @__PURE__ */ F.createElement(r, {
+			title: _n(p.flatPick, t.masters, m.flat),
+			options: gn("flat", t.masters, m.flat),
+			onChange: (e) => _({ flatPick: e }, "Flat field master", y("flat", e))
+		}), b(hn(m.flat)), /* @__PURE__ */ P.createElement(o, { label: "Blur" }, /* @__PURE__ */ P.createElement(r, {
 			value: p.blur,
 			ariaLabel: "Blur type",
 			options: c.map((e) => ({
 				value: e,
 				label: fn[e]
 			})),
-			onChange: (e) => _({ blur: e }, "Flat field blur")
-		})), /* @__PURE__ */ F.createElement(i, { gap: 2 }, /* @__PURE__ */ F.createElement(n, {
+			onChange: (e) => _({ blur: e }, "Flat field blur", fn[e])
+		})), /* @__PURE__ */ P.createElement(i, { gap: 2 }, /* @__PURE__ */ P.createElement(n, {
 			label: "Blur radius",
 			title: "A small radius also takes out dust spots; a large one corrects only the falloff.",
 			value: p.radius,
 			min: 0,
 			max: 200,
 			step: 1,
-			defaultValue: nt.radius,
+			defaultValue: rt.radius,
 			onChange: (e) => _({ radius: Math.round(e) }),
-			onCommit: () => g("Flat field blur radius")
-		}), /* @__PURE__ */ F.createElement(n, {
+			onCommit: () => g("Flat field blur radius", String(K((e) => f.getParams()[e]).radius))
+		}), /* @__PURE__ */ P.createElement(n, {
 			label: "Clip control",
 			title: "Keeps the flat from lifting highlights past white.",
 			value: Math.round(p.clip * 100),
@@ -2085,27 +2091,27 @@ function _n(e) {
 			defaultValue: 0,
 			onChange: (e) => _({ clip: Math.min(100, Math.max(0, e)) / 100 }),
 			onCommit: () => g("Flat field clip control")
-		})))), /* @__PURE__ */ F.createElement(a, {
+		})))), /* @__PURE__ */ P.createElement(a, {
 			size: "sm",
-			onClick: () => I.windows.open(tt)
+			onClick: () => F.windows.open(nt)
 		}, "Calibration library…"));
 	};
 }
 //#endregion
 //#region src/LibraryWindow.tsx
-var vn = (/* @__PURE__ */ "3fr.ari.arw.bay.cr2.cr3.crw.dcr.dng.erf.fff.iiq.k25.kdc.mef.mos.mrw.nef.nrw.orf.pef.raf.raw.rw2.rwl.sr2.srf.srw.x3f".split(".")).map((e) => `.${e}`).join(",");
-function yn(e) {
+var yn = (/* @__PURE__ */ "3fr.ari.arw.bay.cr2.cr3.crw.dcr.dng.erf.fff.iiq.k25.kdc.mef.mos.mrw.nef.nrw.orf.pef.raf.raw.rw2.rwl.sr2.srf.srw.x3f".split(".")).map((e) => `.${e}`).join(",");
+function bn(e) {
 	let t = e.shot, n = [`${t.make} ${t.model}, ${t.width} × ${t.height}`];
-	e.kind === "flat" && n.push(`${t.lens || "No lens recorded"}, f/${t.aperture.toFixed(1)}, ${Math.round(t.focal)} mm`), n.push(`ISO ${Math.round(t.iso)}, ${Ge(t.shutter)}${t.temperature === null ? "" : `, ${t.temperature.toFixed(0)} °C`}`);
+	e.kind === "flat" && n.push(`${t.lens || "No lens recorded"}, f/${t.aperture.toFixed(1)}, ${Math.round(t.focal)} mm`), n.push(`ISO ${Math.round(t.iso)}, ${Ke(t.shutter)}${t.temperature === null ? "" : `, ${t.temperature.toFixed(0)} °C`}`);
 	let r = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : "date not recorded";
 	n.push(`${e.frames.length === 1 ? "1 frame" : `${e.frames.length} frames`}, ${r}`), e.kind === "dark" && e.hot !== void 0 && n.push(`${e.hot} hot pixel${e.hot === 1 ? "" : "s"} repaired`), e.kind === "flat" && e.strongest !== void 0 && n.push(`Corners lifted up to ×${e.strongest.toFixed(2)}`);
 	let i = e.blackSource === "masked" ? "from the masked border" : e.blackSource === "frame" ? "from the frames themselves" : e.blackSource === "maker" ? "the camera maker's, as the file has none" : "from the file";
 	return n.push(`Black level ${Math.round(e.black[1])} (${i}), white ${Math.round(e.white)}`), [...n, ...e.notes];
 }
-var bn = "RAW files shot with the lens cap on, at the ISO, exposure time and temperature of your photos. Several frames make a cleaner master.", xn = "RAW files of an evenly lit, featureless target, shot with the lens, aperture and focal length of your photos. Several frames make a cleaner master.";
-function Sn(e) {
+var xn = "RAW files shot with the lens cap on, at the ISO, exposure time and temperature of your photos. Several frames make a cleaner master.", Sn = "RAW files of an evenly lit, featureless target, shot with the lens, aperture and focal length of your photos. Several frames make a cleaner master.";
+function Cn(e) {
 	return function() {
-		let t = pn(e), { Button: n, Stack: r, Row: i, ProgressBar: a, Card: o, Section: s, Text: c, tokens: l, notify: u, confirmDialog: d } = I.ui, f = F.useRef(null), [p, m] = F.useState("dark"), h = (e) => {
+		let t = mn(e), { Button: n, Stack: r, Row: i, ProgressBar: a, Card: o, Section: s, Text: c, tokens: l, notify: u, confirmDialog: d } = F.ui, f = P.useRef(null), [p, m] = P.useState("dark"), h = (e) => {
 			m(e), f.current?.click();
 		}, g = async (e) => {
 			if (e.length === 0) return;
@@ -2117,50 +2123,50 @@ function Sn(e) {
 		}, _ = async (e) => {
 			await d({
 				title: "Delete master",
-				message: `Delete ${P(e)}? Photos using it are no longer corrected.`,
+				message: `Delete ${N(e)}? Photos using it are no longer corrected.`,
 				confirmLabel: "Delete",
 				variant: "danger"
 			}) && await t.removeMaster(e.id);
 		}, v = (e, a) => {
 			let l = t.masters.filter((t) => t.kind === e);
-			return /* @__PURE__ */ F.createElement(s, { title: /* @__PURE__ */ F.createElement("span", {
+			return /* @__PURE__ */ P.createElement(s, { title: /* @__PURE__ */ P.createElement("span", {
 				role: "heading",
 				"aria-level": 3
-			}, a) }, /* @__PURE__ */ F.createElement(r, { gap: 6 }, l.length === 0 ? /* @__PURE__ */ F.createElement(c, { tone: "muted" }, "None yet.") : null, l.map((e) => /* @__PURE__ */ F.createElement(o, { key: e.id }, /* @__PURE__ */ F.createElement(i, {
+			}, a) }, /* @__PURE__ */ P.createElement(r, { gap: 6 }, l.length === 0 ? /* @__PURE__ */ P.createElement(c, { tone: "muted" }, "None yet.") : null, l.map((e) => /* @__PURE__ */ P.createElement(o, { key: e.id }, /* @__PURE__ */ P.createElement(i, {
 				justify: "space-between",
 				align: "flex-start"
-			}, /* @__PURE__ */ F.createElement(r, { gap: 2 }, /* @__PURE__ */ F.createElement("div", { style: { fontWeight: 600 } }, /* @__PURE__ */ F.createElement(c, null, P(e))), yn(e).map((e) => /* @__PURE__ */ F.createElement(c, {
+			}, /* @__PURE__ */ P.createElement(r, { gap: 2 }, /* @__PURE__ */ P.createElement("div", { style: { fontWeight: 600 } }, /* @__PURE__ */ P.createElement(c, null, N(e))), bn(e).map((e) => /* @__PURE__ */ P.createElement(c, {
 				key: e,
 				tone: "secondary"
-			}, e))), /* @__PURE__ */ F.createElement(n, {
+			}, e))), /* @__PURE__ */ P.createElement(n, {
 				size: "sm",
 				variant: "danger",
-				"aria-label": `Delete ${P(e)}`,
-				title: `Delete ${P(e)}`,
+				"aria-label": `Delete ${N(e)}`,
+				title: `Delete ${N(e)}`,
 				onClick: () => void _(e)
 			}, "Delete"))))));
 		};
-		return /* @__PURE__ */ F.createElement("div", { style: {
+		return /* @__PURE__ */ P.createElement("div", { style: {
 			padding: 16,
 			color: l.textPrimary
-		} }, /* @__PURE__ */ F.createElement(r, { gap: 12 }, /* @__PURE__ */ F.createElement(i, { gap: 8 }, /* @__PURE__ */ F.createElement(n, {
-			size: "sm",
-			title: bn,
-			disabled: !!t.progress,
-			onClick: () => h("dark")
-		}, "Add dark frames…"), /* @__PURE__ */ F.createElement(n, {
+		} }, /* @__PURE__ */ P.createElement(r, { gap: 12 }, /* @__PURE__ */ P.createElement(i, { gap: 8 }, /* @__PURE__ */ P.createElement(n, {
 			size: "sm",
 			title: xn,
 			disabled: !!t.progress,
+			onClick: () => h("dark")
+		}, "Add dark frames…"), /* @__PURE__ */ P.createElement(n, {
+			size: "sm",
+			title: Sn,
+			disabled: !!t.progress,
 			onClick: () => h("flat")
-		}, "Add flat frames…")), t.progress ? /* @__PURE__ */ F.createElement(r, { gap: 4 }, /* @__PURE__ */ F.createElement(c, { role: "status" }, "Reading ", t.progress.kind, " frame ", Math.min(t.progress.done + 1, t.progress.total), " of ", t.progress.total, "…"), /* @__PURE__ */ F.createElement(a, {
+		}, "Add flat frames…")), t.progress ? /* @__PURE__ */ P.createElement(r, { gap: 4 }, /* @__PURE__ */ P.createElement(c, { role: "status" }, "Reading ", t.progress.kind, " frame ", Math.min(t.progress.done + 1, t.progress.total), " of ", t.progress.total, "…"), /* @__PURE__ */ P.createElement(a, {
 			value: t.progress.done / Math.max(1, t.progress.total),
 			label: t.progress.kind === "dark" ? "Reading dark frames" : "Reading flat frames"
-		})) : null, v("dark", "Dark frames"), v("flat", "Flat fields")), /* @__PURE__ */ F.createElement("input", {
+		})) : null, v("dark", "Dark frames"), v("flat", "Flat fields")), /* @__PURE__ */ P.createElement("input", {
 			ref: f,
 			type: "file",
 			multiple: !0,
-			accept: vn,
+			accept: yn,
 			"aria-label": "Calibration frames",
 			style: { display: "none" },
 			onChange: (e) => {
@@ -2172,18 +2178,18 @@ function Sn(e) {
 }
 //#endregion
 //#region src/index.tsx
-var Cn = `${R}.match`, wn = null;
-function Tn({ applied: e, skipped: t, dark: n, flat: r }) {
+var wn = `${L}.match`, Tn = null;
+function En({ applied: e, skipped: t, dark: n, flat: r }) {
 	let i = e === 1 ? "1 photo now uses" : `${e} photos now use`, a = "the best matching dark frame", o = "the best matching flat field", s = e === 0 ? "No photo was matched." : n === e && r === e ? `${i} ${a} and flat field.` : r === 0 ? `${i} ${a}.` : n === 0 ? `${i} ${o}.` : n === e ? `${i} ${a}, and ${r} of them ${o}.` : r === e ? `${i} ${o}, and ${n} of them ${a}.` : `${e} photos were matched: ${n === 1 ? "1 now uses" : `${n} now use`} ${a}, and ${r} ${o}.`;
 	return t ? `${s} ${t === 1 ? "1 photo was" : `${t} photos were`} left alone: not a RAW, or no matching frame.` : s;
 }
-function En(e) {
-	Ke(e);
+function Dn(e) {
+	qe(e);
 	let t = new dn(e);
-	wn = t, t.start(), e.registerPanel({
-		id: et,
+	Tn = t, t.start(), e.registerPanel({
+		id: tt,
 		title: "Flat Field & Dark Frame",
-		component: _n(t),
+		component: vn(t),
 		defaultDock: {
 			module: "develop",
 			direction: "right",
@@ -2192,29 +2198,29 @@ function En(e) {
 		modules: ["develop"],
 		onReset: () => {
 			let t = e.stores.useDevelopStore.getState();
-			t.setDynParams(Object.fromEntries(lt.map((e) => [e, void 0]))), t.commitEdit("Flat field and dark frame reset");
+			t.setDynParams(Object.fromEntries(lt.map((e) => [e, void 0]))), t.commitEdit("Flat field and dark frame reset", { detail: "All settings" });
 		}
 	}), e.registerWindow({
-		id: tt,
+		id: nt,
 		title: "Calibration library",
-		component: Sn(t)
+		component: Cn(t)
 	}), e.registerGridMenuItem({
-		id: Cn,
+		id: wn,
 		label: (e) => e.length > 1 ? `Match calibration frames (${e.length})` : "Match calibration frames",
 		onClick: (n) => {
 			t.applyTo(n).then((t) => {
 				e.ui.notify({
-					message: Tn(t),
+					message: En(t),
 					tone: t.skipped > 0 ? "warning" : "success"
 				});
 			});
 		}
 	});
 }
-function Dn() {
-	wn?.stop(), wn = null;
+function On() {
+	Tn?.stop(), Tn = null;
 }
 //#endregion
-export { Cn as MENU_ID, En as activate, Dn as deactivate, Tn as matchedMessage };
+export { wn as MENU_ID, Dn as activate, On as deactivate, En as matchedMessage };
 
 //# sourceMappingURL=index.js.map

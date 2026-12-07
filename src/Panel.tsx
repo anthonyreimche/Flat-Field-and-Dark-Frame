@@ -47,11 +47,14 @@ export function makePanel(controller: Controller) {
     const choices = readChoices(scope.getParam);
     const status = c.status;
     const reading = useDelayedFlag(status.reading);
-    const commit = (label: string) => scope.commit(label);
-    const write = (patch: Partial<Choices>, label?: string) => {
+    const commit = (label: string, detail?: string) => scope.commit(label, { detail });
+    const write = (patch: Partial<Choices>, label?: string, detail?: string) => {
       scope.setParams(c.withMirrors(choicePatch(patch)));
-      if (label) commit(label);
+      if (label) commit(label, detail);
     };
+    const onOff = (on: boolean) => (on ? "On" : "Off");
+    const pickedLabel = (kind: "dark" | "flat", pick: string) =>
+      masterOptions(kind, c.masters, kind === "dark" ? status.dark : status.flat).find((o) => o.value === pick)?.label;
     const note = (text: string | null) => (text ? <Text tone="muted" size="xs">{text}</Text> : null);
 
     return (
@@ -63,26 +66,26 @@ export function makePanel(controller: Controller) {
             <LoadingDots label="Reading the photo's sensor details" />
           </Text>
         ) : null}
-        <Section title="Dark frame" enabled={choices.dark} onEnabledChange={(dark) => write({ dark }, dark ? "Dark frame on" : "Dark frame off")}>
+        <Section title="Dark frame" enabled={choices.dark} onEnabledChange={(dark) => write({ dark }, dark ? "Dark frame on" : "Dark frame off", onOff(dark))}>
           <Stack gap={6}>
             <Select
               value={choices.darkPick}
               ariaLabel="Dark frame master"
               title={masterTip(choices.darkPick, c.masters, status.dark)}
               options={masterOptions("dark", c.masters, status.dark)}
-              onChange={(darkPick) => write({ darkPick }, "Dark frame master")}
+              onChange={(darkPick) => write({ darkPick }, "Dark frame master", pickedLabel("dark", darkPick))}
             />
             {note(matchedText(status.dark))}
           </Stack>
         </Section>
-        <Section title="Flat field" enabled={choices.flat} onEnabledChange={(flat) => write({ flat }, flat ? "Flat field on" : "Flat field off")}>
+        <Section title="Flat field" enabled={choices.flat} onEnabledChange={(flat) => write({ flat }, flat ? "Flat field on" : "Flat field off", onOff(flat))}>
           <Stack gap={6}>
             <Select
               value={choices.flatPick}
               ariaLabel="Flat field master"
               title={masterTip(choices.flatPick, c.masters, status.flat)}
               options={masterOptions("flat", c.masters, status.flat)}
-              onChange={(flatPick) => write({ flatPick }, "Flat field master")}
+              onChange={(flatPick) => write({ flatPick }, "Flat field master", pickedLabel("flat", flatPick))}
             />
             {note(matchedText(status.flat))}
             <Field label="Blur">
@@ -90,7 +93,7 @@ export function makePanel(controller: Controller) {
                 value={choices.blur}
                 ariaLabel="Blur type"
                 options={BLUR_TYPES.map((t) => ({ value: t, label: BLUR_LABELS[t] }))}
-                onChange={(blur) => write({ blur: blur as BlurType }, "Flat field blur")}
+                onChange={(blur) => write({ blur: blur as BlurType }, "Flat field blur", BLUR_LABELS[blur as BlurType])}
               />
             </Field>
             <Stack gap={2}>
@@ -103,7 +106,7 @@ export function makePanel(controller: Controller) {
                 step={1}
                 defaultValue={DEFAULT_CHOICES.radius}
                 onChange={(radius) => write({ radius: Math.round(radius) })}
-                onCommit={() => commit("Flat field blur radius")}
+                onCommit={() => commit("Flat field blur radius", String(readChoices((k) => scope.getParams()[k]).radius))}
               />
               <Slider
                 label="Clip control"

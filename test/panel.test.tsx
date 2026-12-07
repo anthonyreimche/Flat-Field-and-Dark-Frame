@@ -35,6 +35,7 @@ describe("panel", () => {
     await act(async () => void fireEvent.click(view.getByLabelText("Turn Flat field on or off")));
     expect(rig.develop.getState().paramBag[UNIFORM_KEYS.flatOn]).toBe(1);
     expect(rig.commits).toEqual(["Dark frame on", "Flat field on"]);
+    expect(rig.details).toEqual(["On", "On"]);
   });
 
   it("turns each correction off as one undo step", async () => {
@@ -44,6 +45,7 @@ describe("panel", () => {
     await act(async () => void fireEvent.click(view.getByLabelText("Turn Flat field on or off")));
     expect(rig.develop.getState().paramBag[UNIFORM_KEYS.flatOn]).toBe(0);
     expect(rig.commits).toEqual(["Dark frame off", "Flat field off"]);
+    expect(rig.details).toEqual(["Off", "Off"]);
   });
 
   it("hides each correction's controls while it is off, and only its own", async () => {
@@ -121,6 +123,7 @@ describe("panel", () => {
     expect(rig.develop.getState().paramBag[CHOICE_KEYS.radius]).toBe(17);
     await act(async () => radius?.onCommit?.());
     expect(rig.commits.at(-1)).toBe("Flat field blur radius");
+    expect(rig.details).toEqual(["Vertical", "17"]);
   });
 
   it("commits a blur radius drag at once, the edit naming the variant the radius makes while it is still being made", async () => {
@@ -138,6 +141,7 @@ describe("panel", () => {
     expect(bag[VARIANT_KEYS.flat]).toBe(flatVariant(c.masters[0].id, "area", 40));
     act(() => radius?.onCommit?.());
     expect(rig.commits).toEqual(["Flat field blur radius"]);
+    expect(rig.details).toEqual(["40"]);
   });
 
   it("says why the photo can't be corrected with these settings when their texture can't be made", async () => {
