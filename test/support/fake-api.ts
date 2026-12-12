@@ -31,6 +31,7 @@ import { EXT_ID } from "../../src/params";
 import type { MasterRecord } from "../../src/library";
 import type { CalibrationStore, PhotoSensor } from "../../src/storage";
 import type { LibraryNews, OpenNews } from "../../src/news";
+import en from "../../locales/en.json";
 
 interface DevelopSlice {
   photoId: string | null;
@@ -77,6 +78,29 @@ export interface Rig {
   /** What api.ui.notify was called with, in order. */
   notices: NoticeOptions[];
   sliders(root: ParentNode): SliderProps[];
+  /** Every key the extension asked api.i18n for, in any language. */
+  keys: Set<string>;
+}
+
+/** A locale file's message: text, or plural forms picked by `count`. */
+export type Message = string | Readonly<{ other: string } & Partial<Record<string, string>>>;
+
+/** Fills `{name}` placeholders and picks a plural form the way core does. */
+function format(message: Message, values: Readonly<Record<string, string | number>> | undefined, language: string): string {
+  const count = values?.count;
+  const text =
+    typeof message === "string"
+      ? message
+      : typeof count === "number"
+        ? (message[`=${count}`] ?? message[new Intl.PluralRules(language).select(count)] ?? message.other)
+        : message.other;
+  return text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+}
+
+export interface Language {
+  language?: string;
+  /** The language's locale file; a key it lacks falls back to en.json, then to the key. */
+  messages?: Readonly<Record<string, Message>>;
 }
 
 export function photo(over: Partial<CatalogPhoto> = {}): CatalogPhoto {
@@ -108,7 +132,13 @@ export function photo(over: Partial<CatalogPhoto> = {}): CatalogPhoto {
 /** A develop params stand-in for edits whose params the extension never reads. */
 const NO_PARAMS = {} as EditState["stack"][number]["params"];
 
-export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPhoto[] = [photo()]): Rig {
+export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPhoto[] = [photo()], { language = "en", messages = {} }: Language = {}): Rig {
+  const keys = new Set<string>();
+  const english: Readonly<Record<string, Message>> = en;
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    keys.add(key);
+    return format(messages[key] ?? english[key] ?? key, values, language);
+  };
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
   const menus: GridMenuItemContribution[] = [];
@@ -351,6 +381,13 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
         return true;
       },
     },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => undefined,
+    },
     components: { Slider },
     develop: {
       useParamScope,
@@ -408,6 +445,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, photos: CatalogPh
     commits,
     details,
     notices,
+    keys,
     sliders: (root) =>
       [...root.querySelectorAll("[data-slider]")].map((el) => {
         const props = sliderProps.get(Number(el.getAttribute("data-slider")));

@@ -118,11 +118,21 @@ export function frameInfoOf(meta: unknown, size: { width: number; height: number
 }
 
 /** Why a frame can't be calibrated or corrected, or null when it can. */
+/** Why a RAW can't be calibrated. Kept in English with a photo's sensor
+ *  details, and translated where it is shown. */
+export const UNSUPPORTED = {
+  noData: "LibRaw read no sensor data from it",
+  noMosaic: "its sensor has no colour filter mosaic (a monochrome, Foveon or already demosaiced file)",
+  layout: "its sensor layout isn't Bayer or X-Trans",
+  noWhite: "LibRaw reported no white level for it",
+  noFile: "its original file isn't available",
+} as const;
+
 export function unsupportedReason(info: FrameInfo): string | null {
-  if (info.width < 16 || info.height < 16) return "LibRaw read no sensor data from it";
-  if (info.filters === 0) return "its sensor has no colour filter mosaic (a monochrome, Foveon or already demosaiced file)";
-  if (info.filters !== XTRANS_FILTERS && !bayerPattern(info.filters)) return "its sensor layout isn't Bayer or X-Trans";
-  if (!(info.white > info.black)) return "LibRaw reported no white level for it";
+  if (info.width < 16 || info.height < 16) return UNSUPPORTED.noData;
+  if (info.filters === 0) return UNSUPPORTED.noMosaic;
+  if (info.filters !== XTRANS_FILTERS && !bayerPattern(info.filters)) return UNSUPPORTED.layout;
+  if (!(info.white > info.black)) return UNSUPPORTED.noWhite;
   return null;
 }
 

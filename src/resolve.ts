@@ -13,6 +13,7 @@ import { signature } from "./pack";
 import { AUTO, NO_SIGNATURE, UNIFORM_KEYS, VARIANT_KEYS, type Choices } from "./params";
 import type { PhotoSensor } from "./storage";
 import { shotOf } from "./library";
+import { english, type Translate } from "./text";
 
 export type Side =
   | { state: "off" }
@@ -74,12 +75,12 @@ export interface Resolution {
   flatNeed: FlatNeed | null;
 }
 
-function side(on: boolean, pick: string, find: () => ReturnType<typeof matchDark>, masters: readonly MasterSummary[], photo: Parameters<typeof pickedFits>[0], kind: "dark" | "flat"): Side {
+function side(on: boolean, pick: string, find: () => ReturnType<typeof matchDark>, masters: readonly MasterSummary[], photo: Parameters<typeof pickedFits>[0], kind: "dark" | "flat", t: Translate): Side {
   if (!on) return { state: "off" };
   if (pick !== AUTO) {
     const m = masters.find((x) => x.id === pick && x.kind === kind);
-    if (!m) return { state: "none", reason: `The ${kind === "dark" ? "dark frame" : "flat field"} picked for this photo is no longer in the library.` };
-    const misfit = pickedFits(photo, m);
+    if (!m) return { state: "none", reason: kind === "dark" ? t("The dark frame picked for this photo is no longer in the library.") : t("The flat field picked for this photo is no longer in the library.") };
+    const misfit = pickedFits(photo, m, t);
     return misfit ? { state: "none", reason: misfit } : { state: "matched", master: m, auto: false };
   }
   const r = find();
@@ -94,17 +95,23 @@ const OFF_MIRRORS: Record<string, unknown> = {
   [VARIANT_KEYS.flat]: "",
 };
 
-export function resolve(choices: Choices, facts: PhotoFacts, sensor: PhotoSensor | null, masters: readonly MasterSummary[]): Resolution {
+/** Why a photo's sensor can't be used, kept in English, in the interface's language. */
+function unsupportedText(why: string, t: Translate): string {
+  const failed = /^LibRaw couldn't read it \((.*)\)$/s.exec(why);
+  return failed ? t("LibRaw couldn't read it ({error})", { error: failed[1] }) : t(why);
+}
+
+export function resolve(choices: Choices, facts: PhotoFacts, sensor: PhotoSensor | null, masters: readonly MasterSummary[], t: Translate = english): Resolution {
   const off: PhotoStatus = { blocked: null, reading: false, dark: { state: "off" }, flat: { state: "off" } };
   if (!choices.dark && !choices.flat) return { status: off, mirrors: OFF_MIRRORS, flatNeed: null };
-  if (!facts.isRaw) return { status: { ...off, blocked: NOT_RAW }, mirrors: OFF_MIRRORS, flatNeed: null };
+  if (!facts.isRaw) return { status: { ...off, blocked: t(NOT_RAW) }, mirrors: OFF_MIRRORS, flatNeed: null };
   if (!sensor) return { status: { ...off, reading: true }, mirrors: OFF_MIRRORS, flatNeed: null };
-  if (!sensor.info) return { status: { ...off, blocked: `This photo can't be corrected: ${sensor.unsupported}.` }, mirrors: OFF_MIRRORS, flatNeed: null };
+  if (!sensor.info) return { status: { ...off, blocked: t("This photo can't be corrected: {reason}.", { reason: unsupportedText(sensor.unsupported, t) }) }, mirrors: OFF_MIRRORS, flatNeed: null };
 
   const info = sensor.info;
   const shot = shotOf(info);
-  const dark = side(choices.dark, choices.darkPick, () => matchDark(shot, masters), masters, shot, "dark");
-  const flat = side(choices.flat, choices.flatPick, () => matchFlat(shot, masters), masters, shot, "flat");
+  const dark = side(choices.dark, choices.darkPick, () => matchDark(shot, masters, t), masters, shot, "dark", t);
+  const flat = side(choices.flat, choices.flatPick, () => matchFlat(shot, masters, t), masters, shot, "flat", t);
   const status: PhotoStatus = { blocked: null, reading: false, dark, flat };
   if (dark.state !== "matched" && flat.state !== "matched") return { status, mirrors: OFF_MIRRORS, flatNeed: null };
 

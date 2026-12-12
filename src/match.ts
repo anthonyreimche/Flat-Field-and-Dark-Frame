@@ -6,6 +6,7 @@
 // aperture and focal length. Ties go to the master shot closest in time.
 
 import type { MasterSummary } from "./library";
+import { english, type Translate } from "./text";
 
 export interface Shot {
   make: string;
@@ -63,27 +64,27 @@ function best(photo: Shot, candidates: readonly MasterSummary[], score: (p: Shot
   return pick ?? { master: null, reason: "no match" };
 }
 
-export function matchDark(photo: Shot, masters: readonly MasterSummary[]): MatchResult {
+export function matchDark(photo: Shot, masters: readonly MasterSummary[], t: Translate = english): MatchResult {
   const camera = masters.filter((m) => m.kind === "dark" && sameCamera(photo, m.shot));
-  if (camera.length === 0) return { master: null, reason: `No dark frame from the ${photo.model || "camera"} yet.` };
+  if (camera.length === 0) return { master: null, reason: photo.model ? t("No dark frame from the {camera} yet.", { camera: photo.model }) : t("No dark frame from the camera yet.") };
   const frame = camera.filter((m) => sameFrame(photo, m.shot));
-  if (frame.length === 0) return { master: null, reason: "No dark frame at this photo's frame size." };
+  if (frame.length === 0) return { master: null, reason: t("No dark frame at this photo's frame size.") };
   return best(photo, frame, darkScore);
 }
 
-export function matchFlat(photo: Shot, masters: readonly MasterSummary[]): MatchResult {
+export function matchFlat(photo: Shot, masters: readonly MasterSummary[], t: Translate = english): MatchResult {
   const camera = masters.filter((m) => m.kind === "flat" && sameCamera(photo, m.shot));
-  if (camera.length === 0) return { master: null, reason: `No flat field from the ${photo.model || "camera"} yet.` };
+  if (camera.length === 0) return { master: null, reason: photo.model ? t("No flat field from the {camera} yet.", { camera: photo.model }) : t("No flat field from the camera yet.") };
   const frame = camera.filter((m) => sameFrame(photo, m.shot));
-  if (frame.length === 0) return { master: null, reason: "No flat field at this photo's frame size." };
+  if (frame.length === 0) return { master: null, reason: t("No flat field at this photo's frame size.") };
   const lens = frame.filter((m) => sameLens(photo, m.shot));
-  if (lens.length === 0) return { master: null, reason: photo.lens ? `No flat field with the ${photo.lens}.` : "No flat field without a recorded lens." };
+  if (lens.length === 0) return { master: null, reason: photo.lens ? t("No flat field with the {lens}.", { lens: photo.lens }) : t("No flat field without a recorded lens.") };
   return best(photo, lens, flatScore);
 }
 
 /** A master the user picked for a photo, if it still fits it. */
-export function pickedFits(photo: Shot, m: MasterSummary): string | null {
-  if (!sameCamera(photo, m.shot)) return "It's from another camera.";
-  if (!sameFrame(photo, m.shot)) return "It's at another frame size.";
+export function pickedFits(photo: Shot, m: MasterSummary, t: Translate = english): string | null {
+  if (!sameCamera(photo, m.shot)) return t("It's from another camera.");
+  if (!sameFrame(photo, m.shot)) return t("It's at another frame size.");
   return null;
 }

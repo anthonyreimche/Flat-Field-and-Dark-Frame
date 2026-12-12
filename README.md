@@ -30,6 +30,10 @@ Safelight hands extensions the RAW after demosaicing, so the corrections are mad
 - Banding finer than a few sensels can't be kept in the flat master, which is stored at about 768 blocks across.
 - For an X-Trans flat the colour layout is worked out from the frame itself; when red and blue read too alike to tell apart, the library says so and corrects their shading together.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel, the calibration library and the Library menu item follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit, and so do LibRaw's own error messages.
+
 ## Credits
 
 The behaviour follows RawTherapee's dark frame and flat field tools (© the RawTherapee developers, GPL-3.0-or-later): subtracting the dark's signal above black, the flat's area, vertical, horizontal and vertical + horizontal blurs, normalizing to the frame's centre, and the matching rules.

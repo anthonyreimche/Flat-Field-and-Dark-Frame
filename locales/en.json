@@ -1,0 +1,50 @@
+{
+  "{count} photos now use the best matching dark frame and flat field.": {
+    "one": "{count} photo now uses the best matching dark frame and flat field.",
+    "other": "{count} photos now use the best matching dark frame and flat field."
+  },
+  "{count} photos now use the best matching dark frame.": {
+    "one": "{count} photo now uses the best matching dark frame.",
+    "other": "{count} photos now use the best matching dark frame."
+  },
+  "{count} photos now use the best matching flat field.": {
+    "one": "{count} photo now uses the best matching flat field.",
+    "other": "{count} photos now use the best matching flat field."
+  },
+  "{count} photos now use the best matching dark frame, and {flat} of them the best matching flat field.": {
+    "one": "{count} photo now uses the best matching dark frame, and {flat} of them the best matching flat field.",
+    "other": "{count} photos now use the best matching dark frame, and {flat} of them the best matching flat field."
+  },
+  "{count} photos now use the best matching flat field, and {dark} of them the best matching dark frame.": {
+    "one": "{count} photo now uses the best matching flat field, and {dark} of them the best matching dark frame.",
+    "other": "{count} photos now use the best matching flat field, and {dark} of them the best matching dark frame."
+  },
+  "{applied} photos were matched: {count} now use the best matching dark frame, and {flat} the best matching flat field.": {
+    "one": "{applied} photos were matched: {count} now uses the best matching dark frame, and {flat} the best matching flat field.",
+    "other": "{applied} photos were matched: {count} now use the best matching dark frame, and {flat} the best matching flat field."
+  },
+  "{matched} {count} photos were left alone: not a RAW, or no matching frame.": {
+    "one": "{matched} {count} photo was left alone: not a RAW, or no matching frame.",
+    "other": "{matched} {count} photos were left alone: not a RAW, or no matching frame."
+  },
+  "Matched: {settings} ({count} frames).": {
+    "one": "Matched: {settings} ({count} frame).",
+    "other": "Matched: {settings} ({count} frames)."
+  },
+  "Using: {settings} ({count} frames).": {
+    "one": "Using: {settings} ({count} frame).",
+    "other": "Using: {settings} ({count} frames)."
+  },
+  "{count} frames, {date}": {
+    "one": "{count} frame, {date}",
+    "other": "{count} frames, {date}"
+  },
+  "{count} frames, date not recorded": {
+    "one": "{count} frame, date not recorded",
+    "other": "{count} frames, date not recorded"
+  },
+  "{count} hot pixels repaired": {
+    "one": "{count} hot pixel repaired",
+    "other": "{count} hot pixels repaired"
+  }
+}

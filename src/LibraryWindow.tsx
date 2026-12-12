@@ -7,6 +7,7 @@ import type { Controller } from "./controller";
 import { formatShutter, masterLabel, type MasterKind, type MasterSummary } from "./library";
 import { useController } from "./Panel";
 import { React, api } from "./rt";
+import type { Translate } from "./text";
 
 /** What the file pickers take: Safelight's RAW extensions. */
 export const RAW_ACCEPT = [
@@ -14,22 +15,23 @@ export const RAW_ACCEPT = [
   "nef", "nrw", "orf", "pef", "raf", "raw", "rw2", "rwl", "sr2", "srf", "srw", "x3f",
 ].map((e) => `.${e}`).join(",");
 
-function details(m: MasterSummary): string[] {
+function details(m: MasterSummary, t: Translate): string[] {
   const s = m.shot;
   const lines = [`${s.make} ${s.model}, ${s.width} × ${s.height}`];
-  if (m.kind === "flat") lines.push(`${s.lens || "No lens recorded"}, f/${s.aperture.toFixed(1)}, ${Math.round(s.focal)} mm`);
+  if (m.kind === "flat") lines.push(`${s.lens || t("No lens recorded")}, f/${s.aperture.toFixed(1)}, ${Math.round(s.focal)} mm`);
   lines.push(`ISO ${Math.round(s.iso)}, ${formatShutter(s.shutter)}${s.temperature !== null ? `, ${s.temperature.toFixed(0)} °C` : ""}`);
-  const when = s.timestamp ? new Date(s.timestamp).toLocaleDateString() : "date not recorded";
-  lines.push(`${m.frames.length === 1 ? "1 frame" : `${m.frames.length} frames`}, ${when}`);
-  if (m.kind === "dark" && m.hot !== undefined) lines.push(`${m.hot} hot pixel${m.hot === 1 ? "" : "s"} repaired`);
-  if (m.kind === "flat" && m.strongest !== undefined) lines.push(`Corners lifted up to ×${m.strongest.toFixed(2)}`);
-  const black =
-    m.blackSource === "masked" ? "from the masked border"
-    : m.blackSource === "frame" ? "from the frames themselves"
-    : m.blackSource === "maker" ? "the camera maker's, as the file has none"
-    : "from the file";
-  lines.push(`Black level ${Math.round(m.black[1])} (${black}), white ${Math.round(m.white)}`);
-  return [...lines, ...m.notes];
+  const count = m.frames.length;
+  lines.push(s.timestamp ? t("{count} frames, {date}", { count, date: new Date(s.timestamp).toLocaleDateString() }) : t("{count} frames, date not recorded", { count }));
+  if (m.kind === "dark" && m.hot !== undefined) lines.push(t("{count} hot pixels repaired", { count: m.hot }));
+  if (m.kind === "flat" && m.strongest !== undefined) lines.push(t("Corners lifted up to ×{factor}", { factor: m.strongest.toFixed(2) }));
+  const levels = { black: Math.round(m.black[1]), white: Math.round(m.white) };
+  lines.push(
+    m.blackSource === "masked" ? t("Black level {black} (from the masked border), white {white}", levels)
+    : m.blackSource === "frame" ? t("Black level {black} (from the frames themselves), white {white}", levels)
+    : m.blackSource === "maker" ? t("Black level {black} (the camera maker's, as the file has none), white {white}", levels)
+    : t("Black level {black} (from the file), white {white}", levels),
+  );
+  return [...lines, ...m.notes.map((note) => t(note))];
 }
 
 const DARK_TIP = "RAW files shot with the lens cap on, at the ISO, exposure time and temperature of your photos. Several frames make a cleaner master.";
@@ -41,6 +43,7 @@ export function makeLibraryWindow(controller: Controller) {
     const { Button, Stack, Row, ProgressBar, Card, Section, Text, tokens, notify, confirmDialog } = api.ui;
     const input = React.useRef<HTMLInputElement>(null);
     const [kind, setKind] = React.useState<MasterKind>("dark");
+    const t = api.i18n.useT();
 
     const pick = (k: MasterKind) => {
       setKind(k);
@@ -49,10 +52,10 @@ export function makeLibraryWindow(controller: Controller) {
     const build = async (files: File[]) => {
       if (files.length === 0) return;
       const failure = await c.addMaster(kind, files);
-      if (failure) notify({ message: `${kind === "dark" ? "Dark frames" : "Flat frames"}: ${failure}`, tone: "error" });
+      if (failure) notify({ message: kind === "dark" ? t("Dark frames: {failure}", { failure }) : t("Flat frames: {failure}", { failure }), tone: "error" });
     };
     const remove = async (m: MasterSummary) => {
-      const ok = await confirmDialog({ title: "Delete master", message: `Delete ${masterLabel(m)}? Photos using it are no longer corrected.`, confirmLabel: "Delete", variant: "danger" });
+      const ok = await confirmDialog({ title: t("Delete master"), message: t("Delete {master}? Photos using it are no longer corrected.", { master: masterLabel(m, t) }), confirmLabel: t("Delete"), variant: "danger" });
       if (ok) await c.removeMaster(m.id);
     };
     const list = (k: MasterKind, title: string) => {
@@ -66,20 +69,20 @@ export function makeLibraryWindow(controller: Controller) {
           }
         >
           <Stack gap={6}>
-            {items.length === 0 ? <Text tone="muted">None yet.</Text> : null}
+            {items.length === 0 ? <Text tone="muted">{t("None yet.")}</Text> : null}
             {items.map((m) => (
               <Card key={m.id}>
                 <Row justify="space-between" align="flex-start">
                   <Stack gap={2}>
                     <div style={{ fontWeight: 600 }}>
-                      <Text>{masterLabel(m)}</Text>
+                      <Text>{masterLabel(m, t)}</Text>
                     </div>
-                    {details(m).map((line) => (
+                    {details(m, t).map((line) => (
                       <Text key={line} tone="secondary">{line}</Text>
                     ))}
                   </Stack>
-                  <Button size="sm" variant="danger" aria-label={`Delete ${masterLabel(m)}`} title={`Delete ${masterLabel(m)}`} onClick={() => void remove(m)}>
-                    Delete
+                  <Button size="sm" variant="danger" aria-label={t("Delete {master}", { master: masterLabel(m, t) })} title={t("Delete {master}", { master: masterLabel(m, t) })} onClick={() => void remove(m)}>
+                    {t("Delete")}
                   </Button>
                 </Row>
               </Card>
@@ -89,34 +92,36 @@ export function makeLibraryWindow(controller: Controller) {
       );
     };
 
+    const reading = c.progress ? { current: Math.min(c.progress.done + 1, c.progress.total), total: c.progress.total } : undefined;
+
     return (
       <div style={{ padding: 16, color: tokens.textPrimary }}>
         <Stack gap={12}>
           <Row gap={8}>
-            <Button size="sm" title={DARK_TIP} disabled={!!c.progress} onClick={() => pick("dark")}>
-              Add dark frames…
+            <Button size="sm" title={t(DARK_TIP)} disabled={!!c.progress} onClick={() => pick("dark")}>
+              {t("Add dark frames…")}
             </Button>
-            <Button size="sm" title={FLAT_TIP} disabled={!!c.progress} onClick={() => pick("flat")}>
-              Add flat frames…
+            <Button size="sm" title={t(FLAT_TIP)} disabled={!!c.progress} onClick={() => pick("flat")}>
+              {t("Add flat frames…")}
             </Button>
           </Row>
           {c.progress ? (
             <Stack gap={4}>
               <Text role="status">
-                Reading {c.progress.kind} frame {Math.min(c.progress.done + 1, c.progress.total)} of {c.progress.total}…
+                {c.progress.kind === "dark" ? t("Reading dark frame {current} of {total}…", reading) : t("Reading flat frame {current} of {total}…", reading)}
               </Text>
-              <ProgressBar value={c.progress.done / Math.max(1, c.progress.total)} label={c.progress.kind === "dark" ? "Reading dark frames" : "Reading flat frames"} />
+              <ProgressBar value={c.progress.done / Math.max(1, c.progress.total)} label={c.progress.kind === "dark" ? t("Reading dark frames") : t("Reading flat frames")} />
             </Stack>
           ) : null}
-          {list("dark", "Dark frames")}
-          {list("flat", "Flat fields")}
+          {list("dark", t("Dark frames"))}
+          {list("flat", t("Flat fields"))}
         </Stack>
         <input
           ref={input}
           type="file"
           multiple
           accept={RAW_ACCEPT}
-          aria-label="Calibration frames"
+          aria-label={t("Calibration frames")}
           style={{ display: "none" }}
           onChange={(e) => {
             const files = [...(e.currentTarget.files ?? [])];

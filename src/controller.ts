@@ -24,9 +24,10 @@ import { packDark, signature, type Texture } from "./pack";
 import { CHOICE_KEYS, STAGE_ID, TEXTURE_KEYS, UNIFORM_KEYS, VARIANT_KEYS, choicePatch, readChoices } from "./params";
 import { changed, darkVariant, parseDarkVariant, parseFlatVariant, resolve, type PhotoFacts, type PhotoStatus } from "./resolve";
 import type { CatalogPhoto, DevelopState, SafelightAPI, StageTextureData } from "./safelight";
-import { unsupportedReason, type FrameInfo, type RawReadout } from "./frame";
+import { UNSUPPORTED, unsupportedReason, type FrameInfo, type RawReadout } from "./frame";
 import { indexedDbStore, type CalibrationStore, type PhotoSensor } from "./storage";
 import { correctionStage } from "./stage";
+import type { Translate } from "./text";
 
 const warn = (what: string) => (e: unknown) => console.warn(`[flat-field-dark-frame] ${what}`, e);
 
@@ -85,7 +86,9 @@ export class Controller {
   private shownFor: string | null = null;
   private shown: Record<string, string> = {};
   private override: Record<string, unknown> = {};
-  private unmadeNote: string | null = null;
+  private unmade: { key: string; reason: string } | null = null;
+  /** Text in the interface's language. */
+  private readonly t: Translate = (key, values) => this.api.i18n.t(key, values);
   private libraryNote: string | null = null;
   private listeners = new Set<Listener>();
   private unsubscribers: (() => void)[] = [];
@@ -106,7 +109,12 @@ export class Controller {
 
   /** What the panel tells the person beside the photo's status, or null. */
   get notice(): string | null {
-    return this.libraryNote ?? this.unmadeNote;
+    if (this.libraryNote) return this.t(this.libraryNote);
+    if (!this.unmade) return null;
+    const { key, reason } = this.unmade;
+    return key === TEXTURE_KEYS.dark
+      ? this.t("The dark frame for these settings couldn't be made ({reason}), so the photo is shown without it.", { reason })
+      : this.t("The flat field for these settings couldn't be made ({reason}), so the photo is shown without it.", { reason });
   }
 
   constructor(
@@ -144,6 +152,7 @@ export class Controller {
       this.emit();
     });
     if (offNote) this.unsubscribers.push(offNote);
+    this.unsubscribers.push(this.api.i18n.onChange(() => void this.refresh()));
     let ready!: () => void;
     this.inbox = new Promise<void>((r) => (ready = r));
     this.line = this.openNews((news) => {
@@ -201,7 +210,7 @@ export class Controller {
   /** Build a master from RAW files and add it to the library. Resolves with
    *  why it couldn't, or null. */
   async addMaster(kind: MasterKind, files: readonly File[]): Promise<string | null> {
-    if (this.progress) return "A master is being built already.";
+    if (this.progress) return this.t("A master is being built already.");
     const reader = this.io.frames();
     this.progress = { kind, done: 0, total: files.length };
     this.emit();
@@ -209,12 +218,12 @@ export class Controller {
       const id = Math.random().toString(36).slice(2, 10);
       const record = await buildMaster(kind, files.length, async (i) => {
         const frame = await reader.read(files[i]).catch((e: unknown) => {
-          throw new BuildError(`${files[i].name} couldn't be read: ${e instanceof Error ? e.message : String(e)}.`);
+          throw new BuildError(this.t("{file} couldn't be read: {error}.", { file: files[i].name, error: e instanceof Error ? e.message : String(e) }));
         });
         this.progress = { kind, done: i + 1, total: files.length };
         this.emit();
         return { name: files[i].name, ...frame };
-      }, id);
+      }, id, Date.now(), this.t);
       await this.store.saveMaster(record);
       this.summaries.set(id, record.summary);
       this.tell({ kind: "master-added", id });
@@ -222,7 +231,7 @@ export class Controller {
       void this.refresh();
       return null;
     } catch (e) {
-      return e instanceof BuildError ? e.message : `The master couldn't be built: ${e instanceof Error ? e.message : String(e)}.`;
+      return e instanceof BuildError ? e.message : this.t("The master couldn't be built: {error}.", { error: e instanceof Error ? e.message : String(e) });
     } finally {
       reader.dispose();
       this.progress = null;
@@ -297,7 +306,7 @@ export class Controller {
     const sensor = this.sensors.get(sensorKey(photo)) ?? null;
     // Without the details yet, refresh writes the mirrors once they are read.
     if ((!choices.dark && !choices.flat) || (facts.isRaw && !sensor)) return patch;
-    const mirrors = changed(bag, resolve(choices, facts, sensor, this.masters).mirrors) ?? {};
+    const mirrors = changed(bag, resolve(choices, facts, sensor, this.masters, this.t).mirrors) ?? {};
     this.follow(photo.id, { ...bag, ...mirrors });
     return { ...patch, ...mirrors };
   }
@@ -346,7 +355,7 @@ export class Controller {
     if (target === this.target) return;
     this.target = target;
     this.wanted = names;
-    this.unmadeNote = null;
+    this.unmade = null;
     this.emit();
     void this.work();
   }
@@ -375,7 +384,7 @@ export class Controller {
           if (!f) continue;
           const [key, variant, reason] = f;
           warn(`the texture ${variant} couldn't be made`)(reason);
-          this.unmadeNote = `The ${key === TEXTURE_KEYS.dark ? "dark frame" : "flat field"} for these settings couldn't be made (${reason}), so the photo is shown without it.`;
+          this.unmade = { key, reason };
         }
         this.setOverride({});
         this.emit();
@@ -421,7 +430,7 @@ export class Controller {
         const stored = await this.store.loadPhotoSensor(key).catch(() => null);
         if (stored) return stored;
         const file = await photo.fileHandle?.getFile().catch(() => null);
-        if (!file) return { info: null, unsupported: "its original file isn't available" };
+        if (!file) return { info: null, unsupported: UNSUPPORTED.noFile };
         let result: PhotoSensor;
         try {
           const info = await this.io.info(file);
@@ -458,13 +467,13 @@ export class Controller {
     if ((choices.dark || choices.flat) && facts.isRaw) {
       const s = this.sensorOf(photo);
       if (s instanceof Promise) {
-        this.setStatus(resolve(choices, facts, null, this.masters).status);
+        this.setStatus(resolve(choices, facts, null, this.masters, this.t).status);
         await s;
         return this.refresh();
       }
       sensor = s;
     }
-    const r = resolve(choices, facts, sensor, this.masters);
+    const r = resolve(choices, facts, sensor, this.masters, this.t);
     this.setStatus(r.status);
     if (!choices.dark && !choices.flat) return this.follow(photo.id, {});
     const now = this.api.stores.useDevelopStore.getState();
@@ -501,7 +510,7 @@ export class Controller {
         const base = open ? this.api.stores.useDevelopStore.getState().paramBag : (await this.api.catalog.getLook(id)).paramBag;
         const bag = { ...base, ...want };
         const choices = readChoices((k) => bag[k]);
-        const r = resolve(choices, factsOf(photo), sensor, this.masters);
+        const r = resolve(choices, factsOf(photo), sensor, this.masters, this.t);
         const darkOn = r.status.dark.state === "matched";
         const flatOn = r.status.flat.state === "matched";
         if (!darkOn && !flatOn) {

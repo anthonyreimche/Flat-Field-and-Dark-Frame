@@ -1,0 +1,137 @@
+{
+  "A master is being built already.": "Es wird bereits ein Master erstellt.",
+  "A small radius also takes out dust spots; a large one corrects only the falloff.": "Ein kleiner Radius entfernt auch Staubflecken, ein großer korrigiert nur den Randabfall.",
+  "Add dark frames…": "Dunkelbilder hinzufügen…",
+  "Add flat frames…": "Weißbilder hinzufügen…",
+  "Area": "Fläche",
+  "Automatic": "Automatisch",
+  "Automatic ({settings})": "Automatisch ({settings})",
+  "Automatic: {master}": "Automatisch: {master}",
+  "Black level measured from the sensor's masked border.": "Schwarzwert am maskierten Sensorrand gemessen.",
+  "Black level {black} (from the file), white {white}": "Schwarzwert {black} (aus der Datei), Weiß {white}",
+  "Black level {black} (from the frames themselves), white {white}": "Schwarzwert {black} (aus den Aufnahmen selbst), Weiß {white}",
+  "Black level {black} (from the masked border), white {white}": "Schwarzwert {black} (am maskierten Rand gemessen), Weiß {white}",
+  "Black level {black} (the camera maker's, as the file has none), white {white}": "Schwarzwert {black} (der des Kameraherstellers, da die Datei keinen hat), Weiß {white}",
+  "Blur": "Weichzeichnung",
+  "Blur radius": "Weichzeichnungsradius",
+  "Blur type": "Art der Weichzeichnung",
+  "Calibration frames": "Kalibrierungsaufnahmen",
+  "Calibration library": "Kalibrierungsbibliothek",
+  "Calibration library…": "Kalibrierungsbibliothek…",
+  "Clip control": "Clipping-Begrenzung",
+  "Close Safelight's other windows to finish updating the calibration library.": "Schließen Sie die anderen Fenster von Safelight, um die Kalibrierungsbibliothek fertig zu aktualisieren.",
+  "Corners lifted up to ×{factor}": "Ecken um bis zu ×{factor} aufgehellt",
+  "Dark": "Dunkelbild",
+  "Dark frame": "Dunkelbild",
+  "Dark frame master": "Dunkelbild-Master",
+  "Dark frames": "Dunkelbilder",
+  "Dark frames: {failure}": "Dunkelbilder: {failure}",
+  "Delete": "Löschen",
+  "Delete master": "Master löschen",
+  "Delete {master}": "{master} löschen",
+  "Delete {master}? Photos using it are no longer corrected.": "{master} löschen? Fotos, die ihn verwenden, werden nicht mehr korrigiert.",
+  "Flat": "Weißbild",
+  "Flat Field & Dark Frame": "Weißbild & Dunkelbild",
+  "Flat field": "Weißbild",
+  "Flat field and dark frame correction works on RAW photos only: a JPEG, TIFF or other rendered file has no sensor data left to correct.": "Die Weißbild- und Dunkelbildkorrektur funktioniert nur bei RAW-Fotos: Eine JPEG-, TIFF- oder andere gerenderte Datei enthält keine Sensordaten mehr, die sich korrigieren ließen.",
+  "Flat field master": "Weißbild-Master",
+  "Flat fields": "Weißbilder",
+  "Flat frames: {failure}": "Weißbilder: {failure}",
+  "Horizontal": "Horizontal",
+  "It's at another frame size.": "Er hat eine andere Bildgröße.",
+  "It's from another camera.": "Er stammt von einer anderen Kamera.",
+  "Keeps the flat from lifting highlights past white.": "Verhindert, dass das Weißbild Lichter über Weiß hinaus anhebt.",
+  "LibRaw couldn't read it ({error})": "LibRaw konnte die Datei nicht lesen ({error})",
+  "LibRaw read no sensor data from it": "LibRaw hat darin keine Sensordaten gelesen",
+  "LibRaw reported no white level for it": "LibRaw hat keinen Weißwert dafür gemeldet",
+  "Match calibration frames": "Kalibrierungsaufnahmen zuordnen",
+  "Match calibration frames ({count})": "Kalibrierungsaufnahmen zuordnen ({count})",
+  "Matched: {settings} ({count} frames).": {
+    "one": "Zugeordnet: {settings} ({count} Aufnahme).",
+    "other": "Zugeordnet: {settings} ({count} Aufnahmen)."
+  },
+  "No dark frame at this photo's frame size.": "Kein Dunkelbild in der Bildgröße dieses Fotos.",
+  "No dark frame from the camera yet.": "Noch kein Dunkelbild von dieser Kamera.",
+  "No dark frame from the {camera} yet.": "Noch kein Dunkelbild von der {camera}.",
+  "No flat field at this photo's frame size.": "Kein Weißbild in der Bildgröße dieses Fotos.",
+  "No flat field from the camera yet.": "Noch kein Weißbild von dieser Kamera.",
+  "No flat field from the {camera} yet.": "Noch kein Weißbild von der {camera}.",
+  "No flat field with the {lens}.": "Kein Weißbild mit dem {lens}.",
+  "No flat field without a recorded lens.": "Kein Weißbild ohne erfasstes Objektiv.",
+  "No lens recorded": "Kein Objektiv erfasst",
+  "No photo was matched.": "Kein Foto wurde zugeordnet.",
+  "None yet.": "Noch keine.",
+  "Pick at least one frame.": "Wählen Sie mindestens eine Aufnahme.",
+  "RAW files of an evenly lit, featureless target, shot with the lens, aperture and focal length of your photos. Several frames make a cleaner master.": "RAW-Dateien eines gleichmäßig beleuchteten, strukturlosen Motivs, aufgenommen mit Objektiv, Blende und Brennweite Ihrer Fotos. Mehrere Aufnahmen ergeben einen saubereren Master.",
+  "RAW files shot with the lens cap on, at the ISO, exposure time and temperature of your photos. Several frames make a cleaner master.": "RAW-Dateien, aufgenommen mit aufgesetztem Objektivdeckel, bei ISO, Belichtungszeit und Temperatur Ihrer Fotos. Mehrere Aufnahmen ergeben einen saubereren Master.",
+  "Reading dark frame {current} of {total}…": "Dunkelbild {current} von {total} wird gelesen…",
+  "Reading dark frames": "Dunkelbilder werden gelesen",
+  "Reading flat frame {current} of {total}…": "Weißbild {current} von {total} wird gelesen…",
+  "Reading flat frames": "Weißbilder werden gelesen",
+  "Reading the photo's sensor details": "Sensordaten des Fotos werden gelesen",
+  "The dark frame for these settings couldn't be made ({reason}), so the photo is shown without it.": "Das Dunkelbild für diese Einstellungen konnte nicht erstellt werden ({reason}), daher wird das Foto ohne es angezeigt.",
+  "The dark frame picked for this photo is no longer in the library.": "Das für dieses Foto gewählte Dunkelbild ist nicht mehr in der Bibliothek.",
+  "The file's black level didn't fit these frames, so their own median level stands in for it: dark current that is even across the frame isn't taken off.": "Der Schwarzwert der Datei passte nicht zu diesen Aufnahmen, daher tritt ihr eigener Medianwert an seine Stelle: Dunkelstrom, der über das ganze Bild gleichmäßig ist, wird nicht abgezogen.",
+  "The flat field for these settings couldn't be made ({reason}), so the photo is shown without it.": "Das Weißbild für diese Einstellungen konnte nicht erstellt werden ({reason}), daher wird das Foto ohne es angezeigt.",
+  "The flat field picked for this photo is no longer in the library.": "Das für dieses Foto gewählte Weißbild ist nicht mehr in der Bibliothek.",
+  "The master couldn't be built: {error}.": "Der Master konnte nicht erstellt werden: {error}.",
+  "This photo can't be corrected: {reason}.": "Dieses Foto kann nicht korrigiert werden: {reason}.",
+  "Using: {settings} ({count} frames).": {
+    "one": "Verwendet: {settings} ({count} Aufnahme).",
+    "other": "Verwendet: {settings} ({count} Aufnahmen)."
+  },
+  "Vertical": "Vertikal",
+  "Vertical + horizontal": "Vertikal + horizontal",
+  "X-Trans: red and blue read too alike to tell apart, so their shading is corrected together.": "X-Trans: Rot und Blau sind zu ähnlich, um sie zu unterscheiden, daher wird ihre Abschattung gemeinsam korrigiert.",
+  "X-Trans: the dark's glow is taken off all colours alike.": "X-Trans: Das Glühen des Dunkelbilds wird von allen Farben gleich abgezogen.",
+  "its original file isn't available": "die Originaldatei ist nicht verfügbar",
+  "its sensor has no colour filter mosaic (a monochrome, Foveon or already demosaiced file)": "der Sensor hat kein Farbfiltermosaik (eine Monochrom-, Foveon- oder bereits demosaikierte Datei)",
+  "its sensor layout isn't Bayer or X-Trans": "der Sensoraufbau ist weder Bayer noch X-Trans",
+  "no lens recorded": "kein Objektiv erfasst",
+  "{applied} photos were matched: {count} now use the best matching dark frame, and {flat} the best matching flat field.": {
+    "one": "{applied} Fotos wurden zugeordnet: {count} verwendet jetzt das am besten passende Dunkelbild und {flat} das am besten passende Weißbild.",
+    "other": "{applied} Fotos wurden zugeordnet: {count} verwenden jetzt das am besten passende Dunkelbild und {flat} das am besten passende Weißbild."
+  },
+  "{count} frames, date not recorded": {
+    "one": "{count} Aufnahme, Datum nicht erfasst",
+    "other": "{count} Aufnahmen, Datum nicht erfasst"
+  },
+  "{count} frames, {date}": {
+    "one": "{count} Aufnahme, {date}",
+    "other": "{count} Aufnahmen, {date}"
+  },
+  "{count} hot pixels repaired": {
+    "one": "{count} Hotpixel repariert",
+    "other": "{count} Hotpixel repariert"
+  },
+  "{count} photos now use the best matching dark frame and flat field.": {
+    "one": "{count} Foto verwendet jetzt das am besten passende Dunkelbild und Weißbild.",
+    "other": "{count} Fotos verwenden jetzt das am besten passende Dunkelbild und Weißbild."
+  },
+  "{count} photos now use the best matching dark frame, and {flat} of them the best matching flat field.": {
+    "one": "{count} Foto verwendet jetzt das am besten passende Dunkelbild und {flat} davon das am besten passende Weißbild.",
+    "other": "{count} Fotos verwenden jetzt das am besten passende Dunkelbild und {flat} davon das am besten passende Weißbild."
+  },
+  "{count} photos now use the best matching dark frame.": {
+    "one": "{count} Foto verwendet jetzt das am besten passende Dunkelbild.",
+    "other": "{count} Fotos verwenden jetzt das am besten passende Dunkelbild."
+  },
+  "{count} photos now use the best matching flat field, and {dark} of them the best matching dark frame.": {
+    "one": "{count} Foto verwendet jetzt das am besten passende Weißbild und {dark} davon das am besten passende Dunkelbild.",
+    "other": "{count} Fotos verwenden jetzt das am besten passende Weißbild und {dark} davon das am besten passende Dunkelbild."
+  },
+  "{count} photos now use the best matching flat field.": {
+    "one": "{count} Foto verwendet jetzt das am besten passende Weißbild.",
+    "other": "{count} Fotos verwenden jetzt das am besten passende Weißbild."
+  },
+  "{file} can't be used: {reason}.": "{file} kann nicht verwendet werden: {reason}.",
+  "{file} couldn't be read: {error}.": "{file} konnte nicht gelesen werden: {error}.",
+  "{file} has another frame size ({width} × {height}).": "{file} hat eine andere Bildgröße ({width} × {height}).",
+  "{file} is from another camera ({camera}).": "{file} stammt von einer anderen Kamera ({camera}).",
+  "{file} was shot with another lens (none recorded).": "{file} wurde mit einem anderen Objektiv aufgenommen (keines erfasst).",
+  "{file} was shot with another lens ({lens}).": "{file} wurde mit einem anderen Objektiv aufgenommen ({lens}).",
+  "{matched} {count} photos were left alone: not a RAW, or no matching frame.": {
+    "one": "{matched} {count} Foto wurde nicht verändert: kein RAW oder keine passende Aufnahme.",
+    "other": "{matched} {count} Fotos wurden nicht verändert: kein RAW oder keine passende Aufnahme."
+  }
+}

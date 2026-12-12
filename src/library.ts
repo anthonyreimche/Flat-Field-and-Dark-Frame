@@ -10,6 +10,7 @@ import { buildFlat, type FlatMaster } from "./flat";
 import { blackLevels, makerBlack, maskedBlack, median, type BlackSource } from "./levels";
 import { sameCamera, sameFrame, sameLens, type Shot } from "./match";
 import { visibleMosaic } from "./frame";
+import { english, type Translate } from "./text";
 
 export type MasterKind = "dark" | "flat";
 
@@ -73,6 +74,15 @@ export interface ReadFrame {
 
 export class BuildError extends Error {}
 
+/** What a master's summary notes about how it was made. Kept in English in the
+ *  library, and translated where they are shown. */
+export const NOTES = {
+  maskedBlack: "Black level measured from the sensor's masked border.",
+  frameBlack: "The file's black level didn't fit these frames, so their own median level stands in for it: dark current that is even across the frame isn't taken off.",
+  xtransGlow: "X-Trans: the dark's glow is taken off all colours alike.",
+  xtransRedBlue: "X-Trans: red and blue read too alike to tell apart, so their shading is corrected together.",
+} as const;
+
 const medianOr = (values: number[]) => (values.length ? median(values) : 0);
 
 function settingsOf(frames: FrameSummary[], first: Shot): Shot {
@@ -98,20 +108,21 @@ export async function buildMaster(
   read: (index: number) => Promise<ReadFrame>,
   id: string,
   now = Date.now(),
+  t: Translate = english,
 ): Promise<MasterRecord> {
-  if (count < 1) throw new BuildError("Pick at least one frame.");
+  if (count < 1) throw new BuildError(t("Pick at least one frame."));
   const sum = new FrameMean();
   const frames: FrameSummary[] = [];
   let first: { info: FrameInfo; readout: RawReadout; shot: Shot } | null = null;
   for (let i = 0; i < count; i++) {
     const { name, info, readout } = await read(i);
     const why = unsupportedReason(info);
-    if (why) throw new BuildError(`${name} can't be used: ${why}.`);
+    if (why) throw new BuildError(t("{file} can't be used: {reason}.", { file: name, reason: t(why) }));
     const shot = shotOf(info);
     if (first) {
-      if (!sameCamera(first.shot, shot)) throw new BuildError(`${name} is from another camera (${shot.make} ${shot.model}).`);
-      if (!sameFrame(first.shot, shot)) throw new BuildError(`${name} has another frame size (${shot.width} × ${shot.height}).`);
-      if (kind === "flat" && !sameLens(first.shot, shot)) throw new BuildError(`${name} was shot with another lens (${shot.lens || "none recorded"}).`);
+      if (!sameCamera(first.shot, shot)) throw new BuildError(t("{file} is from another camera ({camera}).", { file: name, camera: `${shot.make} ${shot.model}` }));
+      if (!sameFrame(first.shot, shot)) throw new BuildError(t("{file} has another frame size ({width} × {height}).", { file: name, width: shot.width, height: shot.height }));
+      if (kind === "flat" && !sameLens(first.shot, shot)) throw new BuildError(shot.lens ? t("{file} was shot with another lens ({lens}).", { file: name, lens: shot.lens }) : t("{file} was shot with another lens (none recorded).", { file: name }));
     } else {
       first = { info, readout, shot };
     }
@@ -119,14 +130,14 @@ export async function buildMaster(
     sum.add({ width: visible.width, height: visible.height, data: visible.mosaic });
     frames.push({ name, iso: shot.iso, shutter: shot.shutter, aperture: shot.aperture, focal: shot.focal, temperature: shot.temperature, timestamp: shot.timestamp });
   }
-  if (!first) throw new BuildError("Pick at least one frame.");
+  if (!first) throw new BuildError(t("Pick at least one frame."));
   const { info, readout } = first;
   const width = sum.width;
   const height = sum.height;
   const notes: string[] = [];
   const bayer = bayerOf(info);
   const levels = blackLevels(info.black, maskedBlack(readout, bayer), makerBlack(info));
-  if (levels.source === "masked") notes.push("Black level measured from the sensor's masked border.");
+  if (levels.source === "masked") notes.push(NOTES.maskedBlack);
   const mean = sum.mean();
   const summary: MasterSummary = {
     id,
@@ -144,9 +155,9 @@ export async function buildMaster(
     const dark = buildDark(mean, width, height, bayer, levels.black, info.white);
     if (dark.blackEstimated) {
       summary.blackSource = "frame";
-      notes.push("The file's black level didn't fit these frames, so their own median level stands in for it: dark current that is even across the frame isn't taken off.");
+      notes.push(NOTES.frameBlack);
     }
-    if (!bayer) notes.push("X-Trans: the dark's glow is taken off all colours alike.");
+    if (!bayer) notes.push(NOTES.xtransGlow);
     summary.hot = dark.hot.length;
     summary.level = dark.level;
     return { summary, dark };
@@ -160,7 +171,7 @@ export async function buildMaster(
     const fit = fitXtrans(phaseMeans(mean, width, height, levels.black[1]), info.camMul);
     pattern = fit.pattern;
     redBlueKnown = fit.redBlueKnown;
-    if (!redBlueKnown) notes.push("X-Trans: red and blue read too alike to tell apart, so their shading is corrected together.");
+    if (!redBlueKnown) notes.push(NOTES.xtransRedBlue);
   }
   const flat = buildFlat(mean, width, height, pattern, levels.black, redBlueKnown);
   let lowest = Infinity;
@@ -171,15 +182,15 @@ export async function buildMaster(
 }
 
 /** A label for a master: what it is and what it was shot at. */
-export function masterLabel(s: MasterSummary): string {
-  return [s.kind === "dark" ? "Dark" : "Flat", ...settingsParts(s)].join(" · ");
+export function masterLabel(s: MasterSummary, t: Translate = english): string {
+  return [s.kind === "dark" ? t("Dark") : t("Flat"), ...settingsParts(s)].join(" · ");
 }
 
 /** What a master was shot at, for a list already headed by its kind; its kind
  *  alone when nothing was recorded. */
-export function settingsLabel(s: MasterSummary): string {
+export function settingsLabel(s: MasterSummary, t: Translate = english): string {
   const parts = settingsParts(s);
-  return parts.length ? parts.join(" · ") : masterLabel(s);
+  return parts.length ? parts.join(" · ") : masterLabel(s, t);
 }
 
 function settingsParts(s: MasterSummary): string[] {

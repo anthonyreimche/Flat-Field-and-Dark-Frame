@@ -1,0 +1,137 @@
+{
+  "A master is being built already.": "Une référence est déjà en cours de création.",
+  "A small radius also takes out dust spots; a large one corrects only the falloff.": "Un petit rayon élimine aussi les taches de poussière ; un grand ne corrige que l'assombrissement des bords.",
+  "Add dark frames…": "Ajouter des trames noires…",
+  "Add flat frames…": "Ajouter des images de champ uniforme…",
+  "Area": "Surface",
+  "Automatic": "Automatique",
+  "Automatic ({settings})": "Automatique ({settings})",
+  "Automatic: {master}": "Automatique : {master}",
+  "Black level measured from the sensor's masked border.": "Niveau de noir mesuré sur la bordure masquée du capteur.",
+  "Black level {black} (from the file), white {white}": "Niveau de noir {black} (celui du fichier), blanc {white}",
+  "Black level {black} (from the frames themselves), white {white}": "Niveau de noir {black} (mesuré sur les images elles-mêmes), blanc {white}",
+  "Black level {black} (from the masked border), white {white}": "Niveau de noir {black} (mesuré sur la bordure masquée), blanc {white}",
+  "Black level {black} (the camera maker's, as the file has none), white {white}": "Niveau de noir {black} (celui du fabricant de l'appareil, le fichier n'en ayant pas), blanc {white}",
+  "Blur": "Flou",
+  "Blur radius": "Rayon du flou",
+  "Blur type": "Type de flou",
+  "Calibration frames": "Images d'étalonnage",
+  "Calibration library": "Bibliothèque d'étalonnage",
+  "Calibration library…": "Bibliothèque d'étalonnage…",
+  "Clip control": "Contrôle de l'écrêtage",
+  "Close Safelight's other windows to finish updating the calibration library.": "Fermez les autres fenêtres de Safelight pour terminer la mise à jour de la bibliothèque d'étalonnage.",
+  "Corners lifted up to ×{factor}": "Coins éclaircis jusqu'à ×{factor}",
+  "Dark": "Trame noire",
+  "Dark frame": "Trame noire",
+  "Dark frame master": "Référence de trame noire",
+  "Dark frames": "Trames noires",
+  "Dark frames: {failure}": "Trames noires : {failure}",
+  "Delete": "Supprimer",
+  "Delete master": "Supprimer la référence",
+  "Delete {master}": "Supprimer {master}",
+  "Delete {master}? Photos using it are no longer corrected.": "Supprimer {master} ? Les photos qui l'utilisent ne seront plus corrigées.",
+  "Flat": "Champ uniforme",
+  "Flat Field & Dark Frame": "Champ uniforme et trame noire",
+  "Flat field": "Champ uniforme",
+  "Flat field and dark frame correction works on RAW photos only: a JPEG, TIFF or other rendered file has no sensor data left to correct.": "La correction par champ uniforme et trame noire ne fonctionne que sur les photos RAW : un fichier JPEG, TIFF ou autre fichier déjà rendu n'a plus de données de capteur à corriger.",
+  "Flat field master": "Référence de champ uniforme",
+  "Flat fields": "Champs uniformes",
+  "Flat frames: {failure}": "Images de champ uniforme : {failure}",
+  "Horizontal": "Horizontal",
+  "It's at another frame size.": "Elle a une autre taille d'image.",
+  "It's from another camera.": "Elle provient d'un autre appareil photo.",
+  "Keeps the flat from lifting highlights past white.": "Empêche le champ uniforme de pousser les hautes lumières au-delà du blanc.",
+  "LibRaw couldn't read it ({error})": "LibRaw n'a pas pu lire le fichier ({error})",
+  "LibRaw read no sensor data from it": "LibRaw n'y a lu aucune donnée de capteur",
+  "LibRaw reported no white level for it": "LibRaw n'a indiqué aucun niveau de blanc pour ce fichier",
+  "Match calibration frames": "Associer les images d'étalonnage",
+  "Match calibration frames ({count})": "Associer les images d'étalonnage ({count})",
+  "Matched: {settings} ({count} frames).": {
+    "one": "Correspondance : {settings} ({count} image).",
+    "other": "Correspondance : {settings} ({count} images)."
+  },
+  "No dark frame at this photo's frame size.": "Aucune trame noire à la taille d'image de cette photo.",
+  "No dark frame from the camera yet.": "Aucune trame noire de cet appareil photo pour l'instant.",
+  "No dark frame from the {camera} yet.": "Aucune trame noire du {camera} pour l'instant.",
+  "No flat field at this photo's frame size.": "Aucun champ uniforme à la taille d'image de cette photo.",
+  "No flat field from the camera yet.": "Aucun champ uniforme de cet appareil photo pour l'instant.",
+  "No flat field from the {camera} yet.": "Aucun champ uniforme du {camera} pour l'instant.",
+  "No flat field with the {lens}.": "Aucun champ uniforme avec le {lens}.",
+  "No flat field without a recorded lens.": "Aucun champ uniforme sans objectif enregistré.",
+  "No lens recorded": "Aucun objectif enregistré",
+  "No photo was matched.": "Aucune photo n'a été associée.",
+  "None yet.": "Aucune pour l'instant.",
+  "Pick at least one frame.": "Choisissez au moins une image.",
+  "RAW files of an evenly lit, featureless target, shot with the lens, aperture and focal length of your photos. Several frames make a cleaner master.": "Fichiers RAW d'une cible uniformément éclairée et sans détails, pris avec l'objectif, l'ouverture et la focale de vos photos. Plusieurs images donnent une référence plus propre.",
+  "RAW files shot with the lens cap on, at the ISO, exposure time and temperature of your photos. Several frames make a cleaner master.": "Fichiers RAW pris avec le bouchon d'objectif en place, à l'ISO, au temps de pose et à la température de vos photos. Plusieurs images donnent une référence plus propre.",
+  "Reading dark frame {current} of {total}…": "Lecture de la trame noire {current} sur {total}…",
+  "Reading dark frames": "Lecture des trames noires",
+  "Reading flat frame {current} of {total}…": "Lecture de l'image de champ uniforme {current} sur {total}…",
+  "Reading flat frames": "Lecture des images de champ uniforme",
+  "Reading the photo's sensor details": "Lecture des données du capteur de la photo",
+  "The dark frame for these settings couldn't be made ({reason}), so the photo is shown without it.": "La trame noire pour ces réglages n'a pas pu être créée ({reason}) : la photo est donc affichée sans elle.",
+  "The dark frame picked for this photo is no longer in the library.": "La trame noire choisie pour cette photo n'est plus dans la bibliothèque.",
+  "The file's black level didn't fit these frames, so their own median level stands in for it: dark current that is even across the frame isn't taken off.": "Le niveau de noir du fichier ne convenait pas à ces images : leur propre niveau médian le remplace, si bien que le courant d'obscurité uniforme sur toute l'image n'est pas retiré.",
+  "The flat field for these settings couldn't be made ({reason}), so the photo is shown without it.": "Le champ uniforme pour ces réglages n'a pas pu être créé ({reason}) : la photo est donc affichée sans lui.",
+  "The flat field picked for this photo is no longer in the library.": "Le champ uniforme choisi pour cette photo n'est plus dans la bibliothèque.",
+  "The master couldn't be built: {error}.": "La référence n'a pas pu être créée : {error}.",
+  "This photo can't be corrected: {reason}.": "Cette photo ne peut pas être corrigée : {reason}.",
+  "Using: {settings} ({count} frames).": {
+    "one": "Sélection : {settings} ({count} image).",
+    "other": "Sélection : {settings} ({count} images)."
+  },
+  "Vertical": "Vertical",
+  "Vertical + horizontal": "Vertical + horizontal",
+  "X-Trans: red and blue read too alike to tell apart, so their shading is corrected together.": "X-Trans : le rouge et le bleu se ressemblent trop pour être distingués, leur ombrage est donc corrigé ensemble.",
+  "X-Trans: the dark's glow is taken off all colours alike.": "X-Trans : la lueur de la trame noire est retirée de la même façon sur toutes les couleurs.",
+  "its original file isn't available": "son fichier d'origine n'est pas disponible",
+  "its sensor has no colour filter mosaic (a monochrome, Foveon or already demosaiced file)": "son capteur n'a pas de mosaïque de filtres colorés (fichier monochrome, Foveon ou déjà dématricé)",
+  "its sensor layout isn't Bayer or X-Trans": "la disposition de son capteur n'est ni Bayer ni X-Trans",
+  "no lens recorded": "aucun objectif enregistré",
+  "{applied} photos were matched: {count} now use the best matching dark frame, and {flat} the best matching flat field.": {
+    "one": "{applied} photos ont été associées : {count} utilise désormais la trame noire la mieux adaptée, et {flat} le champ uniforme le mieux adapté.",
+    "other": "{applied} photos ont été associées : {count} utilisent désormais la trame noire la mieux adaptée, et {flat} le champ uniforme le mieux adapté."
+  },
+  "{count} frames, date not recorded": {
+    "one": "{count} image, date non enregistrée",
+    "other": "{count} images, date non enregistrée"
+  },
+  "{count} frames, {date}": {
+    "one": "{count} image, {date}",
+    "other": "{count} images, {date}"
+  },
+  "{count} hot pixels repaired": {
+    "one": "{count} pixel chaud réparé",
+    "other": "{count} pixels chauds réparés"
+  },
+  "{count} photos now use the best matching dark frame and flat field.": {
+    "one": "{count} photo utilise désormais la trame noire et le champ uniforme les mieux adaptés.",
+    "other": "{count} photos utilisent désormais la trame noire et le champ uniforme les mieux adaptés."
+  },
+  "{count} photos now use the best matching dark frame, and {flat} of them the best matching flat field.": {
+    "one": "{count} photo utilise désormais la trame noire la mieux adaptée, et {flat} d'entre elles le champ uniforme le mieux adapté.",
+    "other": "{count} photos utilisent désormais la trame noire la mieux adaptée, et {flat} d'entre elles le champ uniforme le mieux adapté."
+  },
+  "{count} photos now use the best matching dark frame.": {
+    "one": "{count} photo utilise désormais la trame noire la mieux adaptée.",
+    "other": "{count} photos utilisent désormais la trame noire la mieux adaptée."
+  },
+  "{count} photos now use the best matching flat field, and {dark} of them the best matching dark frame.": {
+    "one": "{count} photo utilise désormais le champ uniforme le mieux adapté, et {dark} d'entre elles la trame noire la mieux adaptée.",
+    "other": "{count} photos utilisent désormais le champ uniforme le mieux adapté, et {dark} d'entre elles la trame noire la mieux adaptée."
+  },
+  "{count} photos now use the best matching flat field.": {
+    "one": "{count} photo utilise désormais le champ uniforme le mieux adapté.",
+    "other": "{count} photos utilisent désormais le champ uniforme le mieux adapté."
+  },
+  "{file} can't be used: {reason}.": "{file} ne peut pas être utilisé : {reason}.",
+  "{file} couldn't be read: {error}.": "{file} n'a pas pu être lu : {error}.",
+  "{file} has another frame size ({width} × {height}).": "{file} a une autre taille d'image ({width} × {height}).",
+  "{file} is from another camera ({camera}).": "{file} provient d'un autre appareil photo ({camera}).",
+  "{file} was shot with another lens (none recorded).": "{file} a été pris avec un autre objectif (aucun enregistré).",
+  "{file} was shot with another lens ({lens}).": "{file} a été pris avec un autre objectif ({lens}).",
+  "{matched} {count} photos were left alone: not a RAW, or no matching frame.": {
+    "one": "{matched} {count} photo a été laissée telle quelle : pas un RAW, ou aucune image correspondante.",
+    "other": "{matched} {count} photos ont été laissées telles quelles : pas un RAW, ou aucune image correspondante."
+  }
+}
